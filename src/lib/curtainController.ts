@@ -1,9 +1,8 @@
-import gsap from 'gsap';
 import { useBookingStore } from '@/store/useBookingStore';
 import { logDebugEvent } from './debugInstrumentation';
 
 let curtainElement: HTMLDivElement | null = null;
-let curtainTween: gsap.core.Tween | null = null;
+let curtainAnimation: Animation | null = null;
 let failsafeTimer: number | null = null;
 
 type FrameWaiter = {
@@ -15,6 +14,12 @@ type FrameWaiter = {
 let currentRenderFrame = 0;
 let requestInvalidate: (() => void) | null = null;
 const frameWaiters = new Set<FrameWaiter>();
+
+const EASE_MAP: Record<string, string> = {
+  'power2.out': 'cubic-bezier(0.22, 1, 0.36, 1)',
+  'power2.inOut': 'cubic-bezier(0.65, 0, 0.35, 1)',
+  'power1.inOut': 'cubic-bezier(0.45, 0, 0.55, 1)',
+};
 
 export function registerCurtainElement(el: HTMLDivElement | null): void {
   curtainElement = el;
@@ -95,14 +100,23 @@ export function waitForPaintedFrame(
 
     requestInvalidate?.();
 
-    // Safety ceiling if browser tab is backgrounded / throttled
     const fallbackTimer = window.setTimeout(finish, 900);
   });
 }
 
+function cancelActiveCurtainAnimation(): void {
+  if (curtainAnimation) {
+    try {
+      curtainAnimation.cancel();
+    } catch {
+      // ignore if already finished
+    }
+    curtainAnimation = null;
+  }
+}
+
 export function setCurtainOpacityImmediate(opacity: number): void {
-  curtainTween?.kill();
-  curtainTween = null;
+  cancelActiveCurtainAnimation();
   const clamped = Math.max(0, Math.min(1, opacity));
   if (curtainElement) {
     curtainElement.style.opacity = String(clamped);
@@ -128,7 +142,7 @@ export function animateCurtainOpacity(
       return;
     }
 
-    curtainTween?.kill();
+    cancelActiveCurtainAnimation();
     const clamped = Math.max(0, Math.min(1, targetOpacity));
     if (clamped > 0.05) {
       curtainElement.style.pointerEvents = 'auto';
@@ -140,7 +154,9 @@ export function animateCurtainOpacity(
       if (done) return;
       done = true;
       signal?.removeEventListener('abort', onAbort);
+      curtainAnimation = null;
       if (curtainElement) {
+        curtainElement.style.opacity = String(clamped);
         curtainElement.style.pointerEvents = clamped > 0.05 ? 'auto' : 'none';
       }
       useBookingStore.getState().setCurtain(clamped > 0.5 ? 'closed' : 'open');
@@ -148,27 +164,35 @@ export function animateCurtainOpacity(
     };
 
     const onAbort = () => {
-      curtainTween?.kill();
-      curtainTween = null;
+      cancelActiveCurtainAnimation();
       finish();
     };
 
     signal?.addEventListener('abort', onAbort, { once: true });
 
-    if (durationSec <= 0.01) {
+    if (durationSec <= 0.01 || typeof curtainElement.animate !== 'function') {
       curtainElement.style.opacity = String(clamped);
       finish();
       return;
     }
 
-    // Sync GSAP ticker before starting tween so prior WebGL warmup pauses don't snap it
-    gsap.ticker.tick();
-    curtainTween = gsap.to(curtainElement, {
-      opacity: clamped,
-      duration: durationSec,
-      ease,
-      onComplete: finish,
-    });
+    const startOpacity = Number.parseFloat(
+      getComputedStyle(curtainElement).opacity || curtainElement.style.opacity || '1',
+    );
+    const anim = curtainElement.animate(
+      [
+        { opacity: Number.isFinite(startOpacity) ? startOpacity : 1 },
+        { opacity: clamped },
+      ],
+      {
+        duration: Math.round(durationSec * 1000),
+        easing: EASE_MAP[ease] ?? 'cubic-bezier(0.22, 1, 0.36, 1)',
+        fill: 'none',
+      },
+    );
+    curtainAnimation = anim;
+    anim.onfinish = () => finish();
+    anim.oncancel = () => finish();
   });
 }
 

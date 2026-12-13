@@ -148,6 +148,7 @@ type BookingStore = {
   quality: QualityTier;
   reducedMotion: boolean;
   webglOk: boolean;
+  softwareRenderer: boolean;
   sceneReady: boolean;
   qualityFallbackNotice: string | null;
   houseLightsMode: HouseLightsMode;
@@ -169,6 +170,7 @@ type BookingStore = {
   setQuality: (quality: QualityTier) => void;
   setReducedMotion: (reduced: boolean) => void;
   setWebglOk: (ok: boolean) => void;
+  setSoftwareRenderer: (isSoftware: boolean) => void;
   setSceneReady: (ready: boolean) => void;
   setQualityFallbackNotice: (notice: string | null) => void;
   setHouseLightsMode: (mode: HouseLightsMode) => void;
@@ -244,6 +246,7 @@ export const useBookingStore = create<BookingStore>((set, get) => ({
   quality: 'high',
   reducedMotion: false,
   webglOk: true,
+  softwareRenderer: false,
   sceneReady: false,
   qualityFallbackNotice: null,
   houseLightsMode: 'map',
@@ -420,6 +423,7 @@ export const useBookingStore = create<BookingStore>((set, get) => ({
       isTransitioning: webglOk ? state.isTransitioning : false,
       sceneReady: webglOk ? state.sceneReady : true,
     })),
+  setSoftwareRenderer: (softwareRenderer) => set({ softwareRenderer }),
   setSceneReady: (sceneReady) => set({ sceneReady }),
   setQualityFallbackNotice: (qualityFallbackNotice) =>
     set({ qualityFallbackNotice }),

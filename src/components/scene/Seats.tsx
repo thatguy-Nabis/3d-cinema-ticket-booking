@@ -18,16 +18,9 @@ import {
 } from '@/config/pricing.config';
 import { ALL_SEATS, SEAT_BY_ID } from '@/lib/seatLayout';
 import { QUALITY_CONFIG } from '@/lib/quality';
+import { getSceneGeometry, getSceneTexture } from '@/lib/sceneAssetsCache';
 import { useBookingStore } from '@/store/useBookingStore';
-import {
-  CHAIR_CUSHION_BOTTOM_Y,
-  createChairGeometry,
-} from './builders/createChairGeometry';
-import {
-  createContactShadowTexture,
-  createFabricBumpTexture,
-  createSelectionRingTexture,
-} from './builders/createTextures';
+import { CHAIR_CUSHION_BOTTOM_Y } from './builders/createChairGeometry';
 
 const EMPTY_TAKEN: readonly string[] = [];
 const DRAG_THRESHOLD_PX = 6;
@@ -141,16 +134,18 @@ export function Seats() {
   const chairMatRef = useRef<THREE.MeshPhysicalMaterial>(null);
 
   const chairGeometry = useMemo(() => {
-    const geo = createChairGeometry('standard');
-    geo.setAttribute(
-      'aEmissiveScale',
-      new THREE.InstancedBufferAttribute(new Float32Array(ALL_SEATS.length), 1),
-    );
+    const geo = getSceneGeometry('chairStandard');
+    if (!geo.getAttribute('aEmissiveScale')) {
+      geo.setAttribute(
+        'aEmissiveScale',
+        new THREE.InstancedBufferAttribute(new Float32Array(ALL_SEATS.length), 1),
+      );
+    }
     return geo;
   }, []);
-  const shadowTexture = useMemo(() => createContactShadowTexture(), []);
-  const ringTexture = useMemo(() => createSelectionRingTexture(), []);
-  const fabricBumpTexture = useMemo(() => createFabricBumpTexture(), []);
+  const shadowTexture = useMemo(() => getSceneTexture('contactShadow'), []);
+  const ringTexture = useMemo(() => getSceneTexture('selectionRing'), []);
+  const fabricBumpTexture = useMemo(() => getSceneTexture('fabricBump'), []);
 
   // Pre-allocated transform helpers (never allocate inside useFrame)
   const scratch = useMemo(
@@ -179,13 +174,9 @@ export function Seats() {
     return () => {
       animTimelineRef.current?.kill();
       rippleTweenRef.current?.kill();
-      chairGeometry.dispose();
-      shadowTexture.dispose();
-      ringTexture.dispose();
-      fabricBumpTexture.dispose();
       document.body.style.cursor = 'auto';
     };
-  }, [chairGeometry, fabricBumpTexture, ringTexture, shadowTexture]);
+  }, []);
 
   // Initialize static instance transforms from ALL_SEATS (single source of truth)
   useLayoutEffect(() => {

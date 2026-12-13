@@ -1,14 +1,20 @@
-'use client';
-
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import { VIDEO_SRC } from '@/config/media.config';
+import {
+  MEDIA_MANIFEST,
+  VIDEO_SRC,
+  VIDEO_SRC_LOW,
+} from '@/config/media.config';
 import { logDebugEvent } from '@/lib/debugInstrumentation';
-import type { QualityTier } from '@/store/useBookingStore';
+import { getNetworkHints } from '@/lib/initialQuality';
+import { getIntroProgress, subscribeIntroProgress } from '@/lib/introProgress';
+import { onS1Complete } from '@/lib/loadManager';
+import { useBookingStore, type QualityTier } from '@/store/useBookingStore';
 
 const CANVAS_WIDTH = 1024;
 const CANVAS_HEIGHT = 428; // ~2.39:1 widescreen aspect
+const CROSSFADE_DURATION_MS = 600;
 
 type LightLeak = {
   cx: number;
@@ -115,7 +121,6 @@ function drawCinematicFrame(
   const w = CANVAS_WIDTH;
   const h = CANVAS_HEIGHT;
 
-  // Deep neutral-charcoal film backdrop with balanced warm-silver tonal gradient
   const drift = 0.5 + 0.5 * Math.sin(t * 0.22);
   const bg = ctx.createLinearGradient(0, 0, w, h);
   bg.addColorStop(0, '#09090a');
@@ -127,7 +132,6 @@ function drawCinematicFrame(
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, w, h);
 
-  // Slow-moving warm/neutral atmospheric light leaks (zero saturated blue, zero text)
   for (const leak of visuals.leaks) {
     const lx = w * (leak.cx + leak.rx * Math.sin(t * leak.freqX + leak.phase));
     const ly = h * (leak.cy + leak.ry * Math.cos(t * leak.freqY + leak.phase * 0.8));
@@ -146,7 +150,6 @@ function drawCinematicFrame(
     ctx.fillRect(0, 0, w, h);
   }
 
-  // Soft anamorphic neutral flare band across mid-frame
   const flareHalf = Math.round(h * 0.11);
   const flareY = h * (0.5 + 0.05 * Math.sin(t * 0.31));
   const flare = ctx.createLinearGradient(0, flareY - flareHalf, 0, flareY + flareHalf);
@@ -156,7 +159,6 @@ function drawCinematicFrame(
   ctx.fillStyle = flare;
   ctx.fillRect(0, flareY - flareHalf, w, flareHalf * 2);
 
-  // Subtle neutral film grain flecks
   const grainOffset = Math.floor(t * 12) * 0.073;
   for (let i = 0; i < visuals.grain.length; i++) {
     const g = visuals.grain[i];
@@ -166,7 +168,6 @@ function drawCinematicFrame(
     ctx.fillRect(gx, gy, g.size, g.size);
   }
 
-  // Soft corner vignette inside picture area
   const vig = ctx.createRadialGradient(
     w * 0.5,
     h * 0.5,
@@ -201,6 +202,30 @@ type VideoBundle = {
   texture: THREE.VideoTexture;
 };
 
+function selectVideoSource(quality: QualityTier): {
+  src: string | null;
+  deferUntilHall: boolean;
+} {
+  const net = getNetworkHints();
+  if (net.saveData || net.effectiveType === '2g' || net.effectiveType === 'slow-2g') {
+    return { src: null, deferUntilHall: true };
+  }
+  const preferLow = quality === 'low' || net.effectiveType === '3g';
+  if (preferLow) {
+    return {
+      src: MEDIA_MANIFEST.hasLowVideo ? VIDEO_SRC_LOW : null,
+      deferUntilHall: true,
+    };
+  }
+  if (MEDIA_MANIFEST.hasDesktopVideo) {
+    return { src: VIDEO_SRC, deferUntilHall: false };
+  }
+  if (MEDIA_MANIFEST.hasLowVideo) {
+    return { src: VIDEO_SRC_LOW, deferUntilHall: false };
+  }
+  return { src: null, deferUntilHall: false };
+}
+
 export function useVideoTexture({
   materialRef,
   hasVideoFile,
@@ -210,7 +235,14 @@ export function useVideoTexture({
   videoDisabled = false,
 }: UseVideoTextureOptions) {
   const invalidate = useThree((s) => s.invalidate);
-  const [useVideo, setUseVideo] = useState(hasVideoFile && !videoDisabled);
+  const appState = useBookingStore((s) => s.appState);
+  const viewMode = useBookingStore((s) => s.viewMode);
+
+  const [s1Ready, setS1Ready] = useState(false);
+  const [doorsDecodeReached, setDoorsDecodeReached] = useState(
+    () => getIntroProgress() >= 0.6,
+  );
+  const [videoFailed, setVideoFailed] = useState(false);
 
   const mediaSourceRef = useRef<HTMLVideoElement | HTMLCanvasElement | null>(
     null,
@@ -218,8 +250,44 @@ export function useVideoTexture({
   const particlesRef = useRef<FrameVisuals | null>(null);
   const canvasBundleRef = useRef<CanvasBundle | null>(null);
   const videoBundleRef = useRef<VideoBundle | null>(null);
+  const crossfadeStartedRef = useRef<boolean>(false);
 
-  // Create and dispose Canvas fallback texture cleanly in effect
+  useEffect(() => {
+    return onS1Complete(() => {
+      setS1Ready(true);
+    });
+  }, []);
+
+  useEffect(() => {
+    if (appState !== 'DOORS') return;
+    const sync = (p: number) => {
+      if (p >= 0.6) {
+        setDoorsDecodeReached(true);
+      }
+    };
+    sync(getIntroProgress());
+    return subscribeIntroProgress(sync);
+  }, [appState]);
+
+  const hallReached =
+    appState === 'LOBBY' || appState === 'MAP' || appState === 'SEAT_POV';
+  const decodeAllowed =
+    viewMode === '3d' &&
+    !videoDisabled &&
+    appState !== 'LEADER' &&
+    appState !== 'PASS' &&
+    (hallReached || (appState === 'DOORS' && doorsDecodeReached));
+
+  const chosen =
+    hasVideoFile && !videoDisabled && !videoFailed && s1Ready
+      ? selectVideoSource(quality)
+      : { src: null, deferUntilHall: false };
+  const videoSrcToLoad =
+    chosen.src && (!chosen.deferUntilHall || hallReached) ? chosen.src : null;
+  const usingVideo = Boolean(videoSrcToLoad);
+
+  // Always keep procedural CanvasTexture bound to `mat.map` so screen never pops blank
+  // and video cross-fades cleanly via Screen.tsx `uVideoMap` / `uVideoMix`.
   useEffect(() => {
     const canvas = document.createElement('canvas');
     canvas.width = CANVAS_WIDTH;
@@ -232,7 +300,7 @@ export function useVideoTexture({
     texture.generateMipmaps = false;
 
     canvasBundleRef.current = { canvas, ctx, texture };
-    if (!useVideo && materialRef.current) {
+    if (materialRef.current) {
       materialRef.current.map = texture;
       materialRef.current.needsUpdate = true;
       invalidate();
@@ -242,22 +310,28 @@ export function useVideoTexture({
       texture.dispose();
       canvasBundleRef.current = null;
     };
-  }, [invalidate, materialRef, useVideo]);
+  }, [invalidate, materialRef]);
 
-  // Create and dispose Video element + VideoTexture only when useVideo is true
+  // Create & prefetch `<video fetchpriority="low">` ONLY after S1 completes (A4.4)
   useEffect(() => {
-    if (!useVideo) {
+    if (!videoSrcToLoad) {
       videoBundleRef.current = null;
+      crossfadeStartedRef.current = false;
+      const mat = materialRef.current;
+      if (mat?.userData.videoMixUniform) {
+        (mat.userData.videoMixUniform as { value: number }).value = 0;
+      }
       return;
     }
 
     const video = document.createElement('video');
-    video.src = VIDEO_SRC;
+    video.src = videoSrcToLoad;
     video.muted = muted;
     video.loop = true;
     video.playsInline = true;
     video.preload = 'auto';
     video.crossOrigin = 'anonymous';
+    video.setAttribute('fetchpriority', 'low');
 
     const texture = new THREE.VideoTexture(video);
     texture.colorSpace = THREE.SRGBColorSpace;
@@ -266,10 +340,11 @@ export function useVideoTexture({
     texture.generateMipmaps = false;
 
     videoBundleRef.current = { video, texture };
-    if (materialRef.current) {
-      materialRef.current.map = texture;
-      materialRef.current.needsUpdate = true;
-      invalidate();
+    crossfadeStartedRef.current = false;
+    const mat = materialRef.current;
+    if (mat?.userData.videoMapUniform) {
+      (mat.userData.videoMapUniform as { value: THREE.Texture | null }).value =
+        texture;
     }
 
     return () => {
@@ -278,10 +353,18 @@ export function useVideoTexture({
       video.load();
       texture.dispose();
       videoBundleRef.current = null;
+      crossfadeStartedRef.current = false;
+      if (mat?.userData.videoMapUniform) {
+        (mat.userData.videoMapUniform as { value: THREE.Texture | null }).value =
+          null;
+      }
+      if (mat?.userData.videoMixUniform) {
+        (mat.userData.videoMixUniform as { value: number }).value = 0;
+      }
     };
-    // `muted` is synced in its own effect without recreating VideoTexture
+    // `muted` synced independently below
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [invalidate, materialRef, useVideo]);
+  }, [materialRef, videoSrcToLoad]);
 
   // Sync muted state without recreating VideoTexture
   useEffect(() => {
@@ -290,7 +373,7 @@ export function useVideoTexture({
     }
   }, [muted]);
 
-  // Drive playback & demand-render invalidation
+  // Drive playback, 0.6 s smooth cross-fade on video readiness, and procedural fallback
   useEffect(() => {
     if (!particlesRef.current) {
       particlesRef.current = createParticles();
@@ -300,19 +383,43 @@ export function useVideoTexture({
     const isPageVisible = () =>
       typeof document === 'undefined' || !document.hidden;
 
+    const cleanups: Array<() => void> = [];
+
     const videoBundle = videoBundleRef.current;
-    if (useVideo && videoBundle) {
+    if (usingVideo && videoBundle) {
       const { video, texture } = videoBundle;
       mediaSourceRef.current = video;
 
       let rvfcId: number | null = null;
       let fallbackTimer: number | null = null;
+      let fadeRaf = 0;
       let cancelled = false;
+
+      const startCrossfade = () => {
+        if (crossfadeStartedRef.current || cancelled) return;
+        crossfadeStartedRef.current = true;
+        const mixUniform = materialRef.current?.userData.videoMixUniform as
+          | { value: number }
+          | undefined;
+        if (!mixUniform) return;
+
+        const fadeStart = performance.now();
+        const stepFade = (now: number) => {
+          if (cancelled) return;
+          const u = Math.min(1, (now - fadeStart) / CROSSFADE_DURATION_MS);
+          mixUniform.value = u * u * (3 - 2 * u);
+          invalidate();
+          if (u < 1) {
+            fadeRaf = window.requestAnimationFrame(stepFade);
+          }
+        };
+        fadeRaf = window.requestAnimationFrame(stepFade);
+      };
 
       const onError = () => {
         logDebugEvent('video-error', 'fallback-to-canvas');
         if (!cancelled) {
-          setUseVideo(false);
+          setVideoFailed(true);
         }
       };
       const onWaiting = () => logDebugEvent('video', 'waiting');
@@ -320,6 +427,11 @@ export function useVideoTexture({
       const onSeeking = () => logDebugEvent('video', 'seeking');
       const onSeeked = () => logDebugEvent('video', 'seeked');
       const onEnded = () => logDebugEvent('video', 'ended');
+      const onCanPlay = () => {
+        if (video.videoWidth > 0 && decodeAllowed) {
+          startCrossfade();
+        }
+      };
 
       video.addEventListener('error', onError);
       video.addEventListener('waiting', onWaiting);
@@ -327,14 +439,25 @@ export function useVideoTexture({
       video.addEventListener('seeking', onSeeking);
       video.addEventListener('seeked', onSeeked);
       video.addEventListener('ended', onEnded);
+      video.addEventListener('canplay', onCanPlay);
 
       const syncPlayback = () => {
         const shouldPlay =
-          active && !videoDisabled && quality !== 'low' && isPageVisible();
+          decodeAllowed && quality !== 'low' && isPageVisible();
         if (shouldPlay) {
-          void video.play().catch(() => {
-            // Autoplay fallback handled silently; canvas fallback covers errors
-          });
+          void video
+            .play()
+            .then(() => {
+              if (
+                video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA &&
+                video.videoWidth > 0
+              ) {
+                startCrossfade();
+              }
+            })
+            .catch(() => {
+              // Autoplay blocked silently; procedural canvas covers
+            });
         } else {
           video.pause();
         }
@@ -349,20 +472,21 @@ export function useVideoTexture({
 
       const pumpVideoFrames = () => {
         if (cancelled) return;
-        if (hasRvfc) {
-          const v = video as HTMLVideoElement & {
-            requestVideoFrameCallback: (cb: () => void) => number;
-          };
-          rvfcId = v.requestVideoFrameCallback(() => {
-            if (cancelled) return;
-            // Preserve last valid frame across loop seams / seeks (never upload uninitialized frames)
-            if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA && video.videoWidth > 0) {
-              texture.needsUpdate = true;
-              invalidate();
-            }
-            pumpVideoFrames();
-          });
-        }
+        const v = video as HTMLVideoElement & {
+          requestVideoFrameCallback: (cb: () => void) => number;
+        };
+        rvfcId = v.requestVideoFrameCallback(() => {
+          if (cancelled) return;
+          if (
+            video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA &&
+            video.videoWidth > 0
+          ) {
+            texture.needsUpdate = true;
+            if (decodeAllowed) startCrossfade();
+            invalidate();
+          }
+          pumpVideoFrames();
+        });
       };
 
       if (hasRvfc) {
@@ -370,8 +494,7 @@ export function useVideoTexture({
       } else {
         fallbackTimer = window.setInterval(() => {
           if (
-            active &&
-            !videoDisabled &&
+            decodeAllowed &&
             quality !== 'low' &&
             isPageVisible() &&
             !video.paused &&
@@ -379,6 +502,7 @@ export function useVideoTexture({
             video.videoWidth > 0
           ) {
             texture.needsUpdate = true;
+            startCrossfade();
             invalidate();
           }
         }, 1000 / 24);
@@ -387,8 +511,9 @@ export function useVideoTexture({
       syncPlayback();
       document.addEventListener('visibilitychange', syncPlayback);
 
-      return () => {
+      cleanups.push(() => {
         cancelled = true;
+        window.cancelAnimationFrame(fadeRaf);
         document.removeEventListener('visibilitychange', syncPlayback);
         video.removeEventListener('error', onError);
         video.removeEventListener('waiting', onWaiting);
@@ -396,6 +521,7 @@ export function useVideoTexture({
         video.removeEventListener('seeking', onSeeking);
         video.removeEventListener('seeked', onSeeked);
         video.removeEventListener('ended', onEnded);
+        video.removeEventListener('canplay', onCanPlay);
         if (
           rvfcId !== null &&
           typeof (
@@ -414,66 +540,87 @@ export function useVideoTexture({
           window.clearInterval(fallbackTimer);
         }
         video.pause();
-      };
+      });
     }
 
+    // Keep procedural Canvas projection alive until video crossfade finishes
     const canvasBundle = canvasBundleRef.current;
-    if (!canvasBundle) return;
-
-    const { canvas, ctx, texture } = canvasBundle;
-    mediaSourceRef.current = canvas;
-    if (!ctx) return;
-
-    const startTime = performance.now();
-    drawCinematicFrame(ctx, 0, particles);
-    texture.needsUpdate = true;
-    invalidate();
-
-    if (!active || videoDisabled || quality === 'low') {
-      return;
-    }
-
-    let timerId: number | null = null;
-
-    const tick = () => {
-      if (!isPageVisible()) return;
-      const elapsed = (performance.now() - startTime) / 1000;
-      drawCinematicFrame(ctx, elapsed, particles);
-      texture.needsUpdate = true;
-      invalidate();
-    };
-
-    const startLoop = () => {
-      if (timerId !== null) return;
-      timerId = window.setInterval(tick, 1000 / 24);
-    };
-
-    const stopLoop = () => {
-      if (timerId !== null) {
-        window.clearInterval(timerId);
-        timerId = null;
+    if (canvasBundle) {
+      const { canvas, ctx, texture } = canvasBundle;
+      if (!usingVideo) {
+        mediaSourceRef.current = canvas;
       }
-    };
+      if (ctx) {
+        const startTime = performance.now();
+        drawCinematicFrame(ctx, 0, particles);
+        texture.needsUpdate = true;
+        if (appState !== 'LEADER') {
+          invalidate();
+        }
 
-    const onVisibility = () => {
-      if (isPageVisible()) {
-        tick();
-        startLoop();
-      } else {
-        stopLoop();
+        const shouldAnimateCanvas =
+          (active || (appState === 'DOORS' && doorsDecodeReached)) &&
+          !videoDisabled &&
+          quality !== 'low';
+
+        if (shouldAnimateCanvas) {
+          let timerId: number | null = null;
+          const tick = () => {
+            if (!isPageVisible()) return;
+            const mixVal =
+              (
+                materialRef.current?.userData.videoMixUniform as
+                  | { value: number }
+                  | undefined
+              )?.value ?? 0;
+            if (mixVal >= 0.99) return;
+            const elapsed = (performance.now() - startTime) / 1000;
+            drawCinematicFrame(ctx, elapsed, particles);
+            texture.needsUpdate = true;
+            invalidate();
+          };
+          const startLoop = () => {
+            if (timerId !== null) return;
+            timerId = window.setInterval(tick, 1000 / 24);
+          };
+          const stopLoop = () => {
+            if (timerId !== null) {
+              window.clearInterval(timerId);
+              timerId = null;
+            }
+          };
+          const onVisibility = () => {
+            if (isPageVisible()) {
+              tick();
+              startLoop();
+            } else {
+              stopLoop();
+            }
+          };
+          if (isPageVisible()) startLoop();
+          document.addEventListener('visibilitychange', onVisibility);
+          cleanups.push(() => {
+            stopLoop();
+            document.removeEventListener('visibilitychange', onVisibility);
+          });
+        }
       }
-    };
-
-    if (isPageVisible()) {
-      startLoop();
     }
-    document.addEventListener('visibilitychange', onVisibility);
 
     return () => {
-      stopLoop();
-      document.removeEventListener('visibilitychange', onVisibility);
+      for (const fn of cleanups) fn();
     };
-  }, [active, invalidate, quality, useVideo, videoDisabled]);
+  }, [
+    active,
+    appState,
+    decodeAllowed,
+    doorsDecodeReached,
+    invalidate,
+    materialRef,
+    quality,
+    usingVideo,
+    videoDisabled,
+  ]);
 
   return { mediaSourceRef };
 }

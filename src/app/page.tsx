@@ -1,13 +1,15 @@
-import fs from 'node:fs';
-import path from 'node:path';
 import { CinemaApp } from '@/components/ui/CinemaApp';
-import { VIDEO_SRC } from '@/config/media.config';
+import { LeaderStaticShell } from '@/components/ui/LeaderStaticShell';
+import { MEDIA_MANIFEST } from '@/config/media.config';
 
 export default function HomePage() {
-  const relativeMediaPath = VIDEO_SRC.replace(/^\/+/, '');
-  const hasVideoFile = fs.existsSync(
-    path.join(process.cwd(), 'public', relativeMediaPath),
-  );
+  const hasVideoFile =
+    MEDIA_MANIFEST.hasDesktopVideo || MEDIA_MANIFEST.hasLowVideo;
 
-  return <CinemaApp hasVideoFile={hasVideoFile} />;
+  return (
+    <>
+      <LeaderStaticShell />
+      <CinemaApp hasVideoFile={hasVideoFile} />
+    </>
+  );
 }

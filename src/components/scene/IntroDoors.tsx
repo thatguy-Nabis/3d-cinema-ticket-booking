@@ -16,14 +16,11 @@ import {
   OUTER_DOOR_SEAM_HALF,
 } from '@/lib/introTimeline';
 import { QUALITY_CONFIG } from '@/lib/quality';
+import { getSceneTexture } from '@/lib/sceneAssetsCache';
 import {
   useBookingStore,
   type QualityTier,
 } from '@/store/useBookingStore';
-import {
-  createExitSignTexture,
-  createSoftRadialSpillTexture,
-} from './builders/createTextures';
 
 const LEAF_THICKNESS = 0.045;
 const FLOOR_GAP = 0.008;
@@ -345,8 +342,8 @@ export function HallSideDoors({ quality }: { quality: QualityTier }) {
   const leafH = HALL.doorHeight - FLOOR_GAP - REVEAL_GAP; // 2.186 m
   const sideFrameFace = 0.03;
 
-  const exitSignTexture = useMemo(() => createExitSignTexture(), []);
-  const spillTexture = useMemo(() => createSoftRadialSpillTexture(), []);
+  const exitSignTexture = useMemo(() => getSceneTexture('exitSign'), []);
+  const spillTexture = useMemo(() => getSceneTexture('softRadialSpill'), []);
 
   const geometries = useMemo(() => {
     const openingW = HALL.doorWidth; // 1.10 m
@@ -447,11 +444,9 @@ export function HallSideDoors({ quality }: { quality: QualityTier }) {
 
   useEffect(() => {
     return () => {
-      exitSignTexture.dispose();
-      spillTexture.dispose();
       Object.values(geometries).forEach((g) => g.dispose());
     };
-  }, [exitSignTexture, geometries, spillTexture]);
+  }, [geometries]);
 
   useLayoutEffect(() => {
     const syncHallDoor = (p: number) => {

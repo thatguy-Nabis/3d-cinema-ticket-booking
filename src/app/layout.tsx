@@ -4,14 +4,20 @@ import './globals.css';
 
 const inter = Inter({
   subsets: ['latin'],
+  weight: ['400', '500', '600', '700', '800'],
   variable: '--font-sans',
   display: 'swap',
+  adjustFontFallback: true,
+  preload: true,
 });
 
 const caveat = Caveat({
   subsets: ['latin'],
+  weight: ['500', '600', '700'],
   variable: '--font-handwriting',
   display: 'swap',
+  adjustFontFallback: true,
+  preload: false,
 });
 
 export const metadata: Metadata = {

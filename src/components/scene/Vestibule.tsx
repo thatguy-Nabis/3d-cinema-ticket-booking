@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { HALL, HALL_DERIVED } from '@/config/hall.config';
 import {
@@ -9,71 +9,15 @@ import {
 } from '@/lib/introProgress';
 import { introTimeline } from '@/lib/introTimeline';
 import { QUALITY_CONFIG } from '@/lib/quality';
+import { getSceneTexture } from '@/lib/sceneAssetsCache';
 import { useBookingStore } from '@/store/useBookingStore';
-import {
-  createAcousticFabricNormalTexture,
-  createCarpetNormalTexture,
-  createCarpetTexture,
-  createSoftRadialSpillTexture,
-} from './builders/createTextures';
 import { OuterDoubleDoors } from './IntroDoors';
 
 const PIN_LIGHT_COUNT = 6;
 
 /**
- * Generates a neutral-white radial wall glow texture with the outer double-door
- * aperture cleanly masked out so the glow illuminates the charcoal wall around
- * the frame without covering the satin-black door leaves or open doorway.
- */
-function createAntechamberWallDecalTexture(
-  planeW: number,
-  planeH: number,
-  doorW: number,
-  doorH: number,
-): THREE.CanvasTexture {
-  const size = 512;
-  const canvas = document.createElement('canvas');
-  canvas.width = size;
-  canvas.height = size;
-  const ctx = canvas.getContext('2d');
-
-  if (ctx) {
-    ctx.clearRect(0, 0, size, size);
-
-    const cx = size * 0.5;
-    // Plane center is at y = doorH * 0.55 so center sits slightly above door mid-height
-    const cy = size * 0.5;
-    const grad = ctx.createRadialGradient(cx, cy, size * 0.08, cx, cy, size * 0.5);
-    grad.addColorStop(0, 'rgba(255, 255, 255, 1)');
-    grad.addColorStop(0.35, 'rgba(242, 242, 240, 0.58)');
-    grad.addColorStop(0.7, 'rgba(220, 220, 224, 0.16)');
-    grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, size, size);
-
-    // Punch out the door opening cleanly so zero additive glow sits on top of the black steel doors
-    const holeW = (doorW / planeW) * size;
-    const holeH = (doorH / planeH) * size;
-    const holeX = (size - holeW) / 2;
-    const holeBottomUV = (0.01) / planeH; // anchored near floor
-    const holeY = size * (1 - holeBottomUV) - holeH;
-    ctx.clearRect(holeX, holeY, holeW, holeH);
-  }
-
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.minFilter = THREE.LinearFilter;
-  tex.magFilter = THREE.LinearFilter;
-  tex.generateMipmaps = false;
-  tex.needsUpdate = true;
-  return tex;
-}
-
-/**
  * Temporary pre-hall architectural sequence rendered ONLY during DOORS (and prewarmed
  * invisibly while in LEADER so shader compile finishes behind the leader curtain).
- * Unmounts & disposes all geometries/textures automatically once introComplete === true.
  */
 export function Vestibule() {
   const quality = useBookingStore((s) => s.quality);
@@ -100,36 +44,23 @@ export function Vestibule() {
   const outerOpenW = HALL.outerDoorLeafWidth * 2 + 0.06; // 2.06 m clear aperture
   const outerOpenH = HALL.outerDoorHeight + 0.04; // 2.24 m clear aperture
 
-  const carpetTex = useMemo(() => createCarpetTexture(), []);
-  const carpetNormalTex = useMemo(() => createCarpetNormalTexture(), []);
-  const wallNormalTex = useMemo(() => createAcousticFabricNormalTexture(), []);
-  const spillTex = useMemo(() => createSoftRadialSpillTexture(), []);
+  const carpetTex = useMemo(() => getSceneTexture('carpet'), []);
+  const carpetNormalTex = useMemo(() => getSceneTexture('carpetNormal'), []);
+  const wallNormalTex = useMemo(
+    () => getSceneTexture('acousticFabricNormal'),
+    [],
+  );
+  const spillTex = useMemo(() => getSceneTexture('softRadialSpill'), []);
 
   const wallDecalW = 5.4;
   const wallDecalH = anteH;
   const wallDecalTex = useMemo(
-    () =>
-      createAntechamberWallDecalTexture(
-        wallDecalW,
-        wallDecalH,
-        outerOpenW,
-        outerOpenH,
-      ),
-    [outerOpenH, outerOpenW, wallDecalH, wallDecalW],
+    () => getSceneTexture('antechamberWallDecal'),
+    [],
   );
 
   const normalScale = useMemo(() => new THREE.Vector2(0.42, 0.42), []);
   const flatScale = useMemo(() => new THREE.Vector2(0, 0), []);
-
-  useEffect(() => {
-    return () => {
-      carpetTex.dispose();
-      carpetNormalTex.dispose();
-      wallNormalTex.dispose();
-      spillTex.dispose();
-      wallDecalTex.dispose();
-    };
-  }, [carpetNormalTex, carpetTex, spillTex, wallDecalTex, wallNormalTex]);
 
   // Populate vestibule ceiling static pin downlights
   useLayoutEffect(() => {

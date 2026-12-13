@@ -1,4 +1,3 @@
-import gsap from 'gsap';
 import { INTRO } from '@/config/intro.config';
 import { useBookingStore } from '@/store/useBookingStore';
 import {
@@ -35,41 +34,47 @@ function waitMs(ms: number, signal: AbortSignal): Promise<void> {
   });
 }
 
-function tweenAsync(
-  target: gsap.TweenTarget,
-  vars: gsap.TweenVars,
+function fadeOutElementWaapi(
+  target: HTMLElement,
+  durationMs: number,
   signal: AbortSignal,
 ): Promise<void> {
   return new Promise((resolve) => {
-    if (signal.aborted) {
+    if (signal.aborted || typeof target.animate !== 'function') {
+      target.style.opacity = '0';
       resolve();
       return;
     }
     let settled = false;
-    let tween: gsap.core.Tween | null = null;
+    const anim = target.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: durationMs,
+      easing: 'ease-in-out',
+      fill: 'none',
+    });
     const finish = () => {
       if (settled) return;
       settled = true;
       signal.removeEventListener('abort', onAbort);
+      target.style.opacity = '0';
       resolve();
     };
     const onAbort = () => {
-      tween?.kill();
+      try {
+        anim.cancel();
+      } catch {
+        // ignore
+      }
       finish();
     };
     signal.addEventListener('abort', onAbort, { once: true });
-    gsap.ticker.tick();
-    tween = gsap.to(target, {
-      ...vars,
-      onComplete: finish,
-    });
+    anim.onfinish = finish;
+    anim.oncancel = finish;
   });
 }
 
 /**
  * Explicit sequencer for Enter Experience -> DOORS (or reduced motion / 2D fallback).
- * Standard WebGL uses the procedural Canvas 2D film-reel match-cut transition (`ReelTransition`).
- * Reduced motion & 2D fallback use the fast `ScreenCurtain` fade path.
+ * Uses compositor WAAPI for fast fades so GSAP is not required in the initial bundle.
  */
 export async function runEnterTransition({
   leaderEl,
@@ -78,7 +83,6 @@ export async function runEnterTransition({
   onPressed,
   signal,
 }: EnterTransitionOptions): Promise<void> {
-  gsap.ticker.lagSmoothing(0);
   const store = useBookingStore.getState();
   const is2D = force2D || !store.webglOk;
 
@@ -93,11 +97,7 @@ export async function runEnterTransition({
 
     logDebugEvent('enter-step', '2-curtain-fade');
     if (leaderEl) {
-      await tweenAsync(
-        leaderEl,
-        { opacity: 0, duration: 0.2, ease: 'power2.inOut' },
-        signal,
-      );
+      await fadeOutElementWaapi(leaderEl, 200, signal);
     }
     if (signal.aborted) return;
 

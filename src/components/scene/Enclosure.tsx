@@ -5,18 +5,9 @@ import * as THREE from 'three';
 import { HALL, HALL_DERIVED } from '@/config/hall.config';
 import { PALETTE } from '@/config/palette.config';
 import { QUALITY_CONFIG } from '@/lib/quality';
+import { getSceneGeometry, getSceneTexture } from '@/lib/sceneAssetsCache';
 import type { QualityTier } from '@/store/useBookingStore';
-import {
-  createAcousticFabricNormalTexture,
-  createCarpetNormalTexture,
-  createCarpetTexture,
-  createExitSignTexture,
-  createLinearAoTexture,
-  createRowLettersAtlasTexture,
-  createRowLettersGeometry,
-  createSoftRadialSpillTexture,
-  createVerticalGradientBoxGeometry,
-} from './builders/createTextures';
+import { createVerticalGradientBoxGeometry } from './builders/createTextures';
 
 const BAY_COUNT = 16;
 const FINS_PER_BAY = 12;
@@ -75,15 +66,7 @@ export function Enclosure({ quality }: EnclosureProps) {
     };
   }, []);
 
-  const rowLettersGeometry = useMemo(
-    () =>
-      createRowLettersGeometry(
-        -(HALL.seatBlockWidth / 2) - 0.55,
-        HALL.seatBlockWidth / 2 + 0.55,
-        HALL.seatBlockWidth / 2 + HALL_DERIVED.rowJOverhangRight + 0.55,
-      ),
-    [],
-  );
+  const rowLettersGeometry = useMemo(() => getSceneGeometry('rowLetters'), []);
 
   const sideWallGeometry = useMemo(
     () =>
@@ -106,18 +89,21 @@ export function Enclosure({ quality }: EnclosureProps) {
   );
 
   const rowLettersTexture = useMemo(
-    () => createRowLettersAtlasTexture('#e8e2d4'),
+    () => getSceneTexture('rowLettersAtlas'),
     [],
   );
-  const exitSignTexture = useMemo(() => createExitSignTexture(), []);
-  const spillTexture = useMemo(() => createSoftRadialSpillTexture(), []);
-  const carpetTexture = useMemo(() => createCarpetTexture(), []);
-  const carpetNormalTexture = useMemo(() => createCarpetNormalTexture(), []);
+  const exitSignTexture = useMemo(() => getSceneTexture('exitSign'), []);
+  const spillTexture = useMemo(() => getSceneTexture('softRadialSpill'), []);
+  const carpetTexture = useMemo(() => getSceneTexture('carpet'), []);
+  const carpetNormalTexture = useMemo(
+    () => getSceneTexture('carpetNormal'),
+    [],
+  );
   const acousticFabricNormalTexture = useMemo(
-    () => createAcousticFabricNormalTexture(),
+    () => getSceneTexture('acousticFabricNormal'),
     [],
   );
-  const linearAoTexture = useMemo(() => createLinearAoTexture(), []);
+  const linearAoTexture = useMemo(() => getSceneTexture('linearAo'), []);
 
   const carpetNormalScale = useMemo(() => new THREE.Vector2(0.4, 0.4), []);
   const wallFabricNormalScale = useMemo(() => new THREE.Vector2(0.55, 0.55), []);
@@ -125,31 +111,11 @@ export function Enclosure({ quality }: EnclosureProps) {
 
   useEffect(() => {
     return () => {
-      rowLettersGeometry.dispose();
       sideWallGeometry.dispose();
       panelGeometry.dispose();
       finGeometry.dispose();
-      rowLettersTexture.dispose();
-      exitSignTexture.dispose();
-      spillTexture.dispose();
-      carpetTexture.dispose();
-      carpetNormalTexture.dispose();
-      acousticFabricNormalTexture.dispose();
-      linearAoTexture.dispose();
     };
-  }, [
-    acousticFabricNormalTexture,
-    carpetNormalTexture,
-    carpetTexture,
-    exitSignTexture,
-    finGeometry,
-    linearAoTexture,
-    panelGeometry,
-    rowLettersGeometry,
-    rowLettersTexture,
-    sideWallGeometry,
-    spillTexture,
-  ]);
+  }, [finGeometry, panelGeometry, sideWallGeometry]);
 
   // Instanced refs
   const risersRef = useRef<THREE.InstancedMesh>(null);

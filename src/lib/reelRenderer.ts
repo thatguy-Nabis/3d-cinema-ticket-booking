@@ -1,6 +1,6 @@
 import { INTRO } from '@/config/intro.config';
 import type { QualityTier } from '@/store/useBookingStore';
-import type { DoorScreenRect } from './doorScreenRect';
+import type { DoorScreenRect } from './doorScreenRectStore';
 import {
   buildTapePath,
   samplePathAtArcLength,

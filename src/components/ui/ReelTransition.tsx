@@ -1,21 +1,17 @@
 'use client';
 
 import { useEffect, useRef, useSyncExternalStore } from 'react';
-import { getDoorScreenRect } from '@/lib/doorScreenRect';
+import { getDoorScreenRect } from '@/lib/doorScreenRectStore';
+import {
+  disposeCachedReelAssets,
+  getOrBuildReelAssetsSync,
+} from '@/lib/reelAssetsCache';
 import {
   getReelCurrentTime,
   registerReelCanvasBridge,
   type ReelCanvasBridge,
 } from '@/lib/reelController';
-import {
-  buildDustParticles,
-  buildGrainTile,
-  buildReelAlbedoSprite,
-  buildStaticBackground,
-  disposeReelAssets,
-  drawTransition,
-  type ReelAssets,
-} from '@/lib/reelRenderer';
+import { buildStaticBackground, drawTransition } from '@/lib/reelRenderer';
 import { reelTimeline } from '@/lib/reelTimeline';
 import { useBookingStore, type QualityTier } from '@/store/useBookingStore';
 
@@ -62,8 +58,9 @@ function sizeCanvasToViewport(
 }
 
 /**
- * Pre-rendered procedural Canvas 2D film-reel transition overlay.
- * Pre-warms offscreen sprites in idle chunks during LEADER so click-time has zero spike.
+ * Procedural Canvas 2D film-reel transition overlay.
+ * Consumes pre-warmed sprites from `reelAssetsCache` (built during LoadManager S4)
+ * so Enter click has zero setup spike and drawTransition stays <= 4 ms/frame.
  */
 export function ReelTransition() {
   const isClient = useIsClient();
@@ -74,7 +71,6 @@ export function ReelTransition() {
   const reducedMotion = useBookingStore((s) => s.reducedMotion);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const assetsRef = useRef<ReelAssets | null>(null);
 
   const active =
     isClient && reelMounted && webglOk && !reducedMotion && !skipIntroFlag;
@@ -88,45 +84,11 @@ export function ReelTransition() {
     if (!ctx) return;
 
     let cancelled = false;
-    let chunkTimer = 0;
-
-    let grainCanvas: HTMLCanvasElement | null = null;
-    let bgCanvas: HTMLCanvasElement | null = null;
-    let reelAlbedoCanvas: HTMLCanvasElement | null = null;
-    let reelScratchCanvas: HTMLCanvasElement | null = null;
-
-    const finalizeAssetsSynchronously = () => {
-      if (assetsRef.current && !assetsRef.current.disposed) {
-        return assetsRef.current;
-      }
-      const W = Math.max(1, window.innerWidth || 1280);
-      const H = Math.max(1, window.innerHeight || 720);
-      if (!grainCanvas) grainCanvas = buildGrainTile();
-      if (!bgCanvas) bgCanvas = buildStaticBackground(W, H);
-      if (!reelAlbedoCanvas) reelAlbedoCanvas = buildReelAlbedoSprite();
-      if (!reelScratchCanvas) {
-        reelScratchCanvas = document.createElement('canvas');
-        reelScratchCanvas.width = 640;
-        reelScratchCanvas.height = 640;
-      }
-      const created: ReelAssets = {
-        grainCanvas,
-        grainPattern: null,
-        bgCanvas,
-        bgAspectKey: `${Math.round(W)}x${Math.round(H)}`,
-        reelAlbedoCanvas,
-        reelScratchCanvas,
-        dustParticles: buildDustParticles(),
-        disposed: false,
-      };
-      assetsRef.current = created;
-      return created;
-    };
 
     const renderAtTime = (t: number) => {
       if (cancelled) return null;
       const curQuality = useBookingStore.getState().quality;
-      const assets = finalizeAssetsSynchronously();
+      const assets = getOrBuildReelAssetsSync();
       const vp = sizeCanvasToViewport(canvas, curQuality);
       const aspectKey = `${Math.round(vp.width)}x${Math.round(vp.height)}`;
       if (assets.bgAspectKey !== aspectKey) {
@@ -150,10 +112,7 @@ export function ReelTransition() {
         canvas.style.opacity = String(Math.max(0, Math.min(1, opacity)));
       },
       dispose: () => {
-        if (assetsRef.current) {
-          disposeReelAssets(assetsRef.current);
-          assetsRef.current = null;
-        }
+        disposeCachedReelAssets();
         canvas.width = 0;
         canvas.height = 0;
       },
@@ -165,46 +124,6 @@ export function ReelTransition() {
     ctx.fillStyle = '#070605';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    // Pre-build sprites in 4 small idle slices during LEADER so countdown stays 60fps
-    const buildSteps: Array<() => void> = [
-      () => {
-        grainCanvas = buildGrainTile();
-      },
-      () => {
-        bgCanvas = buildStaticBackground(
-          window.innerWidth || 1280,
-          window.innerHeight || 720,
-        );
-      },
-      () => {
-        reelAlbedoCanvas = buildReelAlbedoSprite();
-      },
-      () => {
-        finalizeAssetsSynchronously();
-        renderAtTime(0);
-      },
-    ];
-
-    let stepIdx = 0;
-    const scheduleNextChunk = () => {
-      if (cancelled || stepIdx >= buildSteps.length) return;
-      const runStep = () => {
-        if (cancelled) return;
-        buildSteps[stepIdx]();
-        stepIdx += 1;
-        scheduleNextChunk();
-      };
-      const win = window as Window & {
-        requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
-      };
-      if (typeof win.requestIdleCallback === 'function') {
-        chunkTimer = win.requestIdleCallback(runStep, { timeout: 250 });
-      } else {
-        chunkTimer = window.setTimeout(runStep, 16);
-      }
-    };
-    scheduleNextChunk();
-
     const onResize = () => {
       renderAtTime(getReelCurrentTime());
     };
@@ -213,17 +132,7 @@ export function ReelTransition() {
     return () => {
       cancelled = true;
       window.removeEventListener('resize', onResize);
-      const win = window as Window & { cancelIdleCallback?: (id: number) => void };
-      if (typeof win.cancelIdleCallback === 'function') {
-        win.cancelIdleCallback(chunkTimer);
-      } else {
-        window.clearTimeout(chunkTimer);
-      }
       registerReelCanvasBridge(null);
-      if (assetsRef.current) {
-        disposeReelAssets(assetsRef.current);
-        assetsRef.current = null;
-      }
       canvas.width = 0;
       canvas.height = 0;
     };

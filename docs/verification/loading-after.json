@@ -1,0 +1,1398 @@
+{
+  "timestamp": "2026-12-13T05:03:02.126Z",
+  "mode": "after",
+  "isHeadedGpu": true,
+  "bundle": {
+    "isRootStatic": true,
+    "firstLoadTotalRawKb": 623.39,
+    "firstLoadTotalGzipKb": 195.16,
+    "firstLoadScripts": [
+      {
+        "file": "/_next/static/chunks/3jagh9gy9pg57.js",
+        "rawKb": 203.27,
+        "gzipKb": 64.37
+      },
+      {
+        "file": "/_next/static/chunks/2byp8osodtoq1.js",
+        "rawKb": 178.82,
+        "gzipKb": 48.45
+      },
+      {
+        "file": "/_next/static/chunks/turbopack-2lihmh2pdnr2x.js",
+        "rawKb": 10.3,
+        "gzipKb": 4.07
+      },
+      {
+        "file": "/_next/static/chunks/12zzghlqdi8c5.js",
+        "rawKb": 13.43,
+        "gzipKb": 3.43
+      },
+      {
+        "file": "/_next/static/chunks/176bjgdael3-w.js",
+        "rawKb": 4.41,
+        "gzipKb": 0.93
+      },
+      {
+        "file": "/_next/static/chunks/0wnp_khy8c7az.js",
+        "rawKb": 31.67,
+        "gzipKb": 12.22
+      },
+      {
+        "file": "/_next/static/chunks/3ox4hi15c1mt4.js",
+        "rawKb": 29.42,
+        "gzipKb": 9.91
+      },
+      {
+        "file": "/_next/static/chunks/0cz1d0mv5g_q7.js",
+        "rawKb": 109.96,
+        "gzipKb": 38.7
+      },
+      {
+        "file": "/_next/static/chunks/2q5q0zic3gx-t.js",
+        "rawKb": 42.12,
+        "gzipKb": 13.08
+      }
+    ],
+    "top10Chunks": [
+      {
+        "file": "3f8gi3-am5_2u.js",
+        "rawKb": 513.66,
+        "gzipKb": 134.33
+      },
+      {
+        "file": "3yi63gvpwmvxz.js",
+        "rawKb": 374.43,
+        "gzipKb": 100
+      },
+      {
+        "file": "3jagh9gy9pg57.js",
+        "rawKb": 203.27,
+        "gzipKb": 64.37
+      },
+      {
+        "file": "1yqbgymbq2x6n.js",
+        "rawKb": 183.98,
+        "gzipKb": 58.37
+      },
+      {
+        "file": "2byp8osodtoq1.js",
+        "rawKb": 178.82,
+        "gzipKb": 48.45
+      },
+      {
+        "file": "0n_hin5ocrt1n.js",
+        "rawKb": 115.78,
+        "gzipKb": 38.91
+      },
+      {
+        "file": "0cz1d0mv5g_q7.js",
+        "rawKb": 109.96,
+        "gzipKb": 38.7
+      },
+      {
+        "file": "0yh534yakb4_f.js",
+        "rawKb": 112.21,
+        "gzipKb": 38.3
+      },
+      {
+        "file": "0b686ka4o49r8.js",
+        "rawKb": 69.46,
+        "gzipKb": 27.05
+      },
+      {
+        "file": "35b5bncew3ta9.js",
+        "rawKb": 56.05,
+        "gzipKb": 22.05
+      }
+    ],
+    "totalChunkCount": 57
+  },
+  "runs": [
+    {
+      "targetName": "local-prod",
+      "profile": "unthrottled",
+      "label": "Unthrottled",
+      "targetUrl": "http://127.0.0.1:3005",
+      "metrics": {
+        "fcpMs": 924,
+        "lcpMs": 924,
+        "tbt5sMs": 2172,
+        "longTasks5sCount": 5,
+        "maxLongTask5sMs": 1099,
+        "countdownStartMs": 138.4,
+        "countdownEndMs": 3951.5,
+        "sceneReadyMs": 4168,
+        "countdownLongTasksCount": 4,
+        "countdownOver50Count": 4,
+        "countdownMaxLongTaskMs": 1099,
+        "leaderFrameSamples": 82,
+        "leaderDroppedFrames": 7,
+        "leaderDroppedPct": 8.54,
+        "offscreenCanvasSupported": true,
+        "workerSupported": true,
+        "assetsBuildMode": "worker-offscreencanvas",
+        "webglRenderer": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "hasCanvasInDom": true
+      },
+      "network": {
+        "totalRequests": 43,
+        "firstLoadJsKbTransferred": 706.4,
+        "totalJsKbTransferred": 706.4,
+        "videoKbTransferred": 0,
+        "chunkWaterfall": [
+          {
+            "file": "2q5q0zic3gx-t.js",
+            "startMs": 16,
+            "endMs": 38,
+            "kb": 13.5
+          },
+          {
+            "file": "3jagh9gy9pg57.js",
+            "startMs": 16,
+            "endMs": 61,
+            "kb": 64.8
+          },
+          {
+            "file": "2byp8osodtoq1.js",
+            "startMs": 16,
+            "endMs": 57,
+            "kb": 48.9
+          },
+          {
+            "file": "turbopack-2lihmh2pdnr2x.js",
+            "startMs": 16,
+            "endMs": 49,
+            "kb": 4.5
+          },
+          {
+            "file": "12zzghlqdi8c5.js",
+            "startMs": 16,
+            "endMs": 51,
+            "kb": 3.8
+          },
+          {
+            "file": "176bjgdael3-w.js",
+            "startMs": 17,
+            "endMs": 53,
+            "kb": 1.3
+          },
+          {
+            "file": "0wnp_khy8c7az.js",
+            "startMs": 17,
+            "endMs": 55,
+            "kb": 12.6
+          },
+          {
+            "file": "3ox4hi15c1mt4.js",
+            "startMs": 17,
+            "endMs": 60,
+            "kb": 10.3
+          },
+          {
+            "file": "219jm-67h6-yc.js",
+            "startMs": 938,
+            "endMs": 946,
+            "kb": 0.6
+          },
+          {
+            "file": "0b686ka4o49r8.js",
+            "startMs": 939,
+            "endMs": 953,
+            "kb": 27.4
+          },
+          {
+            "file": "2_g-wpm02wq3r.js",
+            "startMs": 939,
+            "endMs": 950,
+            "kb": 13.7
+          },
+          {
+            "file": "3f8gi3-am5_2u.js",
+            "startMs": 939,
+            "endMs": 968,
+            "kb": 134.8
+          },
+          {
+            "file": "3mekym6oopcw7.js",
+            "startMs": 939,
+            "endMs": 949,
+            "kb": 2.6
+          },
+          {
+            "file": "1yqbgymbq2x6n.js",
+            "startMs": 940,
+            "endMs": 960,
+            "kb": 58.8
+          },
+          {
+            "file": "3yi63gvpwmvxz.js",
+            "startMs": 940,
+            "endMs": 969,
+            "kb": 100.5
+          },
+          {
+            "file": "0r9dymm41bpsg.js",
+            "startMs": 1013,
+            "endMs": 1019,
+            "kb": 0.8
+          },
+          {
+            "file": "335rz07fk8xuy.js",
+            "startMs": 1056,
+            "endMs": 1062,
+            "kb": 0.6
+          },
+          {
+            "file": "1e7u3efifyzcd.js",
+            "startMs": 1057,
+            "endMs": 1065,
+            "kb": 12.5
+          },
+          {
+            "file": "3q_ozmus-9z5i.js",
+            "startMs": 1058,
+            "endMs": 1065,
+            "kb": 11
+          },
+          {
+            "file": "0yh534yakb4_f.js",
+            "startMs": 1058,
+            "endMs": 1069,
+            "kb": 38.7
+          },
+          {
+            "file": "1pjk0ee7nkh6o.js",
+            "startMs": 1058,
+            "endMs": 1067,
+            "kb": 19.7
+          },
+          {
+            "file": "35b5bncew3ta9.js",
+            "startMs": 1058,
+            "endMs": 1068,
+            "kb": 22.4
+          },
+          {
+            "file": "2wkfnyhn7qfu5.js",
+            "startMs": 1105,
+            "endMs": 1115,
+            "kb": 2.2
+          },
+          {
+            "file": "2nzrjt00hh4mz.js",
+            "startMs": 1105,
+            "endMs": 1115,
+            "kb": 2.8
+          },
+          {
+            "file": "2bsdpcjtn4ry8.js",
+            "startMs": 1106,
+            "endMs": 1116,
+            "kb": 3.8
+          },
+          {
+            "file": "2i3hzk6iuc75z.js",
+            "startMs": 1106,
+            "endMs": 1117,
+            "kb": 5.2
+          },
+          {
+            "file": "0t8ee839_1k8s.js",
+            "startMs": 1106,
+            "endMs": 1117,
+            "kb": 2.4
+          },
+          {
+            "file": "2rut3ps9zw1w6.js",
+            "startMs": 1107,
+            "endMs": 1118,
+            "kb": 6.4
+          },
+          {
+            "file": "0n_hin5ocrt1n.js",
+            "startMs": 1121,
+            "endMs": 1129,
+            "kb": 39.3
+          },
+          {
+            "file": "1qan_k0na5o2o.js",
+            "startMs": 1138,
+            "endMs": 1142,
+            "kb": 3.1
+          },
+          {
+            "file": "0zmar-s6a7sol.js",
+            "startMs": 1155,
+            "endMs": 1159,
+            "kb": 5.2
+          },
+          {
+            "file": "406dcagzpwia2.js",
+            "startMs": 1171,
+            "endMs": 1176,
+            "kb": 4.9
+          },
+          {
+            "file": "1x11-7tc5dpjy.js",
+            "startMs": 1171,
+            "endMs": 1177,
+            "kb": 11.3
+          },
+          {
+            "file": "24dnj-qprmrj8.js",
+            "startMs": 1180,
+            "endMs": 1184,
+            "kb": 8.7
+          },
+          {
+            "file": "turbopack-worker-1hrsqshz0gfey.js",
+            "startMs": 1187,
+            "endMs": null,
+            "kb": 0
+          },
+          {
+            "file": "1_pqvfs5c2jcq.js",
+            "startMs": 1639,
+            "endMs": 1643,
+            "kb": 0.6
+          },
+          {
+            "file": "1demnjbcwni3x.js",
+            "startMs": 1640,
+            "endMs": 1644,
+            "kb": 6.5
+          },
+          {
+            "file": "30boba8-bv9v4.js",
+            "startMs": 2096,
+            "endMs": 2101,
+            "kb": 0.5
+          }
+        ],
+        "competingRequestsDuringCountdown": [
+          {
+            "file": "219jm-67h6-yc.js",
+            "type": "Script",
+            "startMs": 938,
+            "endMs": 946,
+            "kb": 0.6
+          },
+          {
+            "file": "0b686ka4o49r8.js",
+            "type": "Script",
+            "startMs": 939,
+            "endMs": 953,
+            "kb": 27.4
+          },
+          {
+            "file": "2_g-wpm02wq3r.js",
+            "type": "Script",
+            "startMs": 939,
+            "endMs": 950,
+            "kb": 13.7
+          },
+          {
+            "file": "3f8gi3-am5_2u.js",
+            "type": "Script",
+            "startMs": 939,
+            "endMs": 968,
+            "kb": 134.8
+          },
+          {
+            "file": "3mekym6oopcw7.js",
+            "type": "Script",
+            "startMs": 939,
+            "endMs": 949,
+            "kb": 2.6
+          },
+          {
+            "file": "1yqbgymbq2x6n.js",
+            "type": "Script",
+            "startMs": 940,
+            "endMs": 960,
+            "kb": 58.8
+          },
+          {
+            "file": "3yi63gvpwmvxz.js",
+            "type": "Script",
+            "startMs": 940,
+            "endMs": 969,
+            "kb": 100.5
+          },
+          {
+            "file": "57ce82b4-8027-4f0c-9eec-aee247c38ab3",
+            "type": "Image",
+            "startMs": 941,
+            "endMs": 942,
+            "kb": 0
+          },
+          {
+            "file": "0r9dymm41bpsg.js",
+            "type": "Script",
+            "startMs": 1013,
+            "endMs": 1019,
+            "kb": 0.8
+          },
+          {
+            "file": "335rz07fk8xuy.js",
+            "type": "Script",
+            "startMs": 1056,
+            "endMs": 1062,
+            "kb": 0.6
+          },
+          {
+            "file": "1e7u3efifyzcd.js",
+            "type": "Script",
+            "startMs": 1057,
+            "endMs": 1065,
+            "kb": 12.5
+          },
+          {
+            "file": "3q_ozmus-9z5i.js",
+            "type": "Script",
+            "startMs": 1058,
+            "endMs": 1065,
+            "kb": 11
+          },
+          {
+            "file": "0yh534yakb4_f.js",
+            "type": "Script",
+            "startMs": 1058,
+            "endMs": 1069,
+            "kb": 38.7
+          },
+          {
+            "file": "1pjk0ee7nkh6o.js",
+            "type": "Script",
+            "startMs": 1058,
+            "endMs": 1067,
+            "kb": 19.7
+          },
+          {
+            "file": "35b5bncew3ta9.js",
+            "type": "Script",
+            "startMs": 1058,
+            "endMs": 1068,
+            "kb": 22.4
+          },
+          {
+            "file": "2wkfnyhn7qfu5.js",
+            "type": "Script",
+            "startMs": 1105,
+            "endMs": 1115,
+            "kb": 2.2
+          },
+          {
+            "file": "2nzrjt00hh4mz.js",
+            "type": "Script",
+            "startMs": 1105,
+            "endMs": 1115,
+            "kb": 2.8
+          },
+          {
+            "file": "2bsdpcjtn4ry8.js",
+            "type": "Script",
+            "startMs": 1106,
+            "endMs": 1116,
+            "kb": 3.8
+          },
+          {
+            "file": "2i3hzk6iuc75z.js",
+            "type": "Script",
+            "startMs": 1106,
+            "endMs": 1117,
+            "kb": 5.2
+          },
+          {
+            "file": "0t8ee839_1k8s.js",
+            "type": "Script",
+            "startMs": 1106,
+            "endMs": 1117,
+            "kb": 2.4
+          },
+          {
+            "file": "2rut3ps9zw1w6.js",
+            "type": "Script",
+            "startMs": 1107,
+            "endMs": 1118,
+            "kb": 6.4
+          },
+          {
+            "file": "0n_hin5ocrt1n.js",
+            "type": "Script",
+            "startMs": 1121,
+            "endMs": 1129,
+            "kb": 39.3
+          },
+          {
+            "file": "1qan_k0na5o2o.js",
+            "type": "Script",
+            "startMs": 1138,
+            "endMs": 1142,
+            "kb": 3.1
+          },
+          {
+            "file": "0zmar-s6a7sol.js",
+            "type": "Script",
+            "startMs": 1155,
+            "endMs": 1159,
+            "kb": 5.2
+          },
+          {
+            "file": "406dcagzpwia2.js",
+            "type": "Script",
+            "startMs": 1171,
+            "endMs": 1176,
+            "kb": 4.9
+          },
+          {
+            "file": "1x11-7tc5dpjy.js",
+            "type": "Script",
+            "startMs": 1171,
+            "endMs": 1177,
+            "kb": 11.3
+          },
+          {
+            "file": "24dnj-qprmrj8.js",
+            "type": "Script",
+            "startMs": 1180,
+            "endMs": 1184,
+            "kb": 8.7
+          },
+          {
+            "file": "turbopack-worker-1hrsqshz0gfey.js",
+            "type": "Script",
+            "startMs": 1187,
+            "endMs": null,
+            "kb": 0
+          },
+          {
+            "file": "1_pqvfs5c2jcq.js",
+            "type": "Script",
+            "startMs": 1639,
+            "endMs": 1643,
+            "kb": 0.6
+          },
+          {
+            "file": "1demnjbcwni3x.js",
+            "type": "Script",
+            "startMs": 1640,
+            "endMs": 1644,
+            "kb": 6.5
+          },
+          {
+            "file": "30boba8-bv9v4.js",
+            "type": "Script",
+            "startMs": 2096,
+            "endMs": 2101,
+            "kb": 0.5
+          }
+        ],
+        "videoStartMs": null
+      },
+      "traceSummary": {
+        "totalRunTaskMs": 0,
+        "topCosts": [
+          {
+            "name": "RunMicrotasks",
+            "totalMs": 2105.7
+          },
+          {
+            "name": "FireAnimationFrame",
+            "totalMs": 2048.5
+          },
+          {
+            "name": "FunctionCall:E (3jagh9gy9pg57.js)",
+            "totalMs": 471.9
+          },
+          {
+            "name": "Layout",
+            "totalMs": 38.2
+          },
+          {
+            "name": "EvaluateScript (3yi63gvpwmvxz.js)",
+            "totalMs": 31
+          },
+          {
+            "name": "EvaluateScript (3jagh9gy9pg57.js)",
+            "totalMs": 19.8
+          },
+          {
+            "name": "FunctionCall:E (3mekym6oopcw7.js)",
+            "totalMs": 19.8
+          },
+          {
+            "name": "V8.StackGuard",
+            "totalMs": 14.6
+          },
+          {
+            "name": "V8.HandleInterrupts",
+            "totalMs": 14.6
+          },
+          {
+            "name": "MajorGC",
+            "totalMs": 14.5
+          }
+        ]
+      },
+      "consoleErrors": []
+    },
+    {
+      "targetName": "local-prod",
+      "profile": "slow-4g-cpu4x",
+      "label": "Slow 4G + 4x CPU",
+      "targetUrl": "http://127.0.0.1:3005",
+      "metrics": {
+        "fcpMs": 848,
+        "lcpMs": 1980,
+        "tbt5sMs": 379,
+        "longTasks5sCount": 5,
+        "maxLongTask5sMs": 195,
+        "countdownStartMs": 1778.7,
+        "countdownEndMs": 4992.7,
+        "sceneReadyMs": 9289.1,
+        "countdownLongTasksCount": 2,
+        "countdownOver50Count": 2,
+        "countdownMaxLongTaskMs": 195,
+        "leaderFrameSamples": 170,
+        "leaderDroppedFrames": 4,
+        "leaderDroppedPct": 2.35,
+        "offscreenCanvasSupported": true,
+        "workerSupported": true,
+        "assetsBuildMode": "worker-offscreencanvas",
+        "webglRenderer": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "hasCanvasInDom": true
+      },
+      "network": {
+        "totalRequests": 43,
+        "firstLoadJsKbTransferred": 706.4,
+        "totalJsKbTransferred": 706.4,
+        "videoKbTransferred": 0,
+        "chunkWaterfall": [
+          {
+            "file": "2q5q0zic3gx-t.js",
+            "startMs": 200,
+            "endMs": 730,
+            "kb": 13.5
+          },
+          {
+            "file": "3jagh9gy9pg57.js",
+            "startMs": 201,
+            "endMs": 1461,
+            "kb": 64.8
+          },
+          {
+            "file": "2byp8osodtoq1.js",
+            "startMs": 202,
+            "endMs": 1382,
+            "kb": 48.9
+          },
+          {
+            "file": "turbopack-2lihmh2pdnr2x.js",
+            "startMs": 203,
+            "endMs": 544,
+            "kb": 4.5
+          },
+          {
+            "file": "12zzghlqdi8c5.js",
+            "startMs": 203,
+            "endMs": 787,
+            "kb": 3.8
+          },
+          {
+            "file": "176bjgdael3-w.js",
+            "startMs": 203,
+            "endMs": 802,
+            "kb": 1.3
+          },
+          {
+            "file": "0wnp_khy8c7az.js",
+            "startMs": 204,
+            "endMs": 1180,
+            "kb": 12.6
+          },
+          {
+            "file": "3ox4hi15c1mt4.js",
+            "startMs": 204,
+            "endMs": 1211,
+            "kb": 10.3
+          },
+          {
+            "file": "219jm-67h6-yc.js",
+            "startMs": 2052,
+            "endMs": 2231,
+            "kb": 0.6
+          },
+          {
+            "file": "0b686ka4o49r8.js",
+            "startMs": 2055,
+            "endMs": 2783,
+            "kb": 27.4
+          },
+          {
+            "file": "2_g-wpm02wq3r.js",
+            "startMs": 2058,
+            "endMs": 2532,
+            "kb": 13.7
+          },
+          {
+            "file": "3f8gi3-am5_2u.js",
+            "startMs": 2062,
+            "endMs": 3897,
+            "kb": 134.8
+          },
+          {
+            "file": "3mekym6oopcw7.js",
+            "startMs": 2066,
+            "endMs": 2294,
+            "kb": 2.6
+          },
+          {
+            "file": "1yqbgymbq2x6n.js",
+            "startMs": 2068,
+            "endMs": 3296,
+            "kb": 58.8
+          },
+          {
+            "file": "3yi63gvpwmvxz.js",
+            "startMs": 2071,
+            "endMs": 3759,
+            "kb": 100.5
+          },
+          {
+            "file": "0r9dymm41bpsg.js",
+            "startMs": 4181,
+            "endMs": 4351,
+            "kb": 0.8
+          },
+          {
+            "file": "335rz07fk8xuy.js",
+            "startMs": 4398,
+            "endMs": 4580,
+            "kb": 0.6
+          },
+          {
+            "file": "1e7u3efifyzcd.js",
+            "startMs": 4401,
+            "endMs": 4867,
+            "kb": 12.5
+          },
+          {
+            "file": "3q_ozmus-9z5i.js",
+            "startMs": 4403,
+            "endMs": 4842,
+            "kb": 11
+          },
+          {
+            "file": "0yh534yakb4_f.js",
+            "startMs": 4405,
+            "endMs": 5113,
+            "kb": 38.7
+          },
+          {
+            "file": "1pjk0ee7nkh6o.js",
+            "startMs": 4409,
+            "endMs": 4993,
+            "kb": 19.7
+          },
+          {
+            "file": "35b5bncew3ta9.js",
+            "startMs": 4414,
+            "endMs": 5024,
+            "kb": 22.4
+          },
+          {
+            "file": "2wkfnyhn7qfu5.js",
+            "startMs": 5211,
+            "endMs": 5442,
+            "kb": 2.2
+          },
+          {
+            "file": "2nzrjt00hh4mz.js",
+            "startMs": 5214,
+            "endMs": 5442,
+            "kb": 2.8
+          },
+          {
+            "file": "2bsdpcjtn4ry8.js",
+            "startMs": 5218,
+            "endMs": 5476,
+            "kb": 3.8
+          },
+          {
+            "file": "2i3hzk6iuc75z.js",
+            "startMs": 5221,
+            "endMs": 5495,
+            "kb": 5.2
+          },
+          {
+            "file": "0t8ee839_1k8s.js",
+            "startMs": 5225,
+            "endMs": 5461,
+            "kb": 2.4
+          },
+          {
+            "file": "2rut3ps9zw1w6.js",
+            "startMs": 5230,
+            "endMs": 5509,
+            "kb": 6.4
+          },
+          {
+            "file": "0n_hin5ocrt1n.js",
+            "startMs": 5545,
+            "endMs": 5907,
+            "kb": 39.3
+          },
+          {
+            "file": "1qan_k0na5o2o.js",
+            "startMs": 5963,
+            "endMs": 6160,
+            "kb": 3.1
+          },
+          {
+            "file": "0zmar-s6a7sol.js",
+            "startMs": 6194,
+            "endMs": 6394,
+            "kb": 5.2
+          },
+          {
+            "file": "406dcagzpwia2.js",
+            "startMs": 6427,
+            "endMs": 6645,
+            "kb": 4.9
+          },
+          {
+            "file": "1x11-7tc5dpjy.js",
+            "startMs": 6428,
+            "endMs": 6694,
+            "kb": 11.3
+          },
+          {
+            "file": "24dnj-qprmrj8.js",
+            "startMs": 6708,
+            "endMs": 6926,
+            "kb": 8.7
+          },
+          {
+            "file": "turbopack-worker-1hrsqshz0gfey.js",
+            "startMs": 6936,
+            "endMs": null,
+            "kb": 0
+          },
+          {
+            "file": "1_pqvfs5c2jcq.js",
+            "startMs": 7535,
+            "endMs": 7697,
+            "kb": 0.6
+          },
+          {
+            "file": "1demnjbcwni3x.js",
+            "startMs": 7543,
+            "endMs": 7742,
+            "kb": 6.5
+          },
+          {
+            "file": "30boba8-bv9v4.js",
+            "startMs": 8181,
+            "endMs": 8373,
+            "kb": 0.5
+          }
+        ],
+        "competingRequestsDuringCountdown": [
+          {
+            "file": "219jm-67h6-yc.js",
+            "type": "Script",
+            "startMs": 2052,
+            "endMs": 2231,
+            "kb": 0.6
+          },
+          {
+            "file": "0b686ka4o49r8.js",
+            "type": "Script",
+            "startMs": 2055,
+            "endMs": 2783,
+            "kb": 27.4
+          },
+          {
+            "file": "2_g-wpm02wq3r.js",
+            "type": "Script",
+            "startMs": 2058,
+            "endMs": 2532,
+            "kb": 13.7
+          },
+          {
+            "file": "3f8gi3-am5_2u.js",
+            "type": "Script",
+            "startMs": 2062,
+            "endMs": 3897,
+            "kb": 134.8
+          },
+          {
+            "file": "3mekym6oopcw7.js",
+            "type": "Script",
+            "startMs": 2066,
+            "endMs": 2294,
+            "kb": 2.6
+          },
+          {
+            "file": "1yqbgymbq2x6n.js",
+            "type": "Script",
+            "startMs": 2068,
+            "endMs": 3296,
+            "kb": 58.8
+          },
+          {
+            "file": "3yi63gvpwmvxz.js",
+            "type": "Script",
+            "startMs": 2071,
+            "endMs": 3759,
+            "kb": 100.5
+          },
+          {
+            "file": "385a867c-1b73-41a1-a2f1-e00f450973bc",
+            "type": "Image",
+            "startMs": 2149,
+            "endMs": 2150,
+            "kb": 0
+          },
+          {
+            "file": "0r9dymm41bpsg.js",
+            "type": "Script",
+            "startMs": 4181,
+            "endMs": 4351,
+            "kb": 0.8
+          },
+          {
+            "file": "335rz07fk8xuy.js",
+            "type": "Script",
+            "startMs": 4398,
+            "endMs": 4580,
+            "kb": 0.6
+          },
+          {
+            "file": "1e7u3efifyzcd.js",
+            "type": "Script",
+            "startMs": 4401,
+            "endMs": 4867,
+            "kb": 12.5
+          },
+          {
+            "file": "3q_ozmus-9z5i.js",
+            "type": "Script",
+            "startMs": 4403,
+            "endMs": 4842,
+            "kb": 11
+          },
+          {
+            "file": "0yh534yakb4_f.js",
+            "type": "Script",
+            "startMs": 4405,
+            "endMs": 5113,
+            "kb": 38.7
+          },
+          {
+            "file": "1pjk0ee7nkh6o.js",
+            "type": "Script",
+            "startMs": 4409,
+            "endMs": 4993,
+            "kb": 19.7
+          },
+          {
+            "file": "35b5bncew3ta9.js",
+            "type": "Script",
+            "startMs": 4414,
+            "endMs": 5024,
+            "kb": 22.4
+          }
+        ],
+        "videoStartMs": null
+      },
+      "traceSummary": {
+        "totalRunTaskMs": 0,
+        "topCosts": [
+          {
+            "name": "RunMicrotasks",
+            "totalMs": 1235.4
+          },
+          {
+            "name": "FunctionCall:E (3jagh9gy9pg57.js)",
+            "totalMs": 926.3
+          },
+          {
+            "name": "FireAnimationFrame",
+            "totalMs": 877.7
+          },
+          {
+            "name": "UpdateLayoutTree",
+            "totalMs": 528.7
+          },
+          {
+            "name": "EvaluateScript (3f8gi3-am5_2u.js)",
+            "totalMs": 195.5
+          },
+          {
+            "name": "Layout",
+            "totalMs": 175.6
+          },
+          {
+            "name": "EvaluateScript (3jagh9gy9pg57.js)",
+            "totalMs": 120.3
+          },
+          {
+            "name": "EvaluateScript (0yh534yakb4_f.js)",
+            "totalMs": 55.6
+          },
+          {
+            "name": "FunctionCall:E (3mekym6oopcw7.js)",
+            "totalMs": 55.1
+          },
+          {
+            "name": "TimerFire",
+            "totalMs": 39.2
+          }
+        ]
+      },
+      "consoleErrors": []
+    },
+    {
+      "targetName": "local-prod",
+      "profile": "fast-3g-cpu4x",
+      "label": "Fast 3G + 4x CPU",
+      "targetUrl": "http://127.0.0.1:3005",
+      "metrics": {
+        "fcpMs": 1588,
+        "lcpMs": 2936,
+        "tbt5sMs": 175,
+        "longTasks5sCount": 3,
+        "maxLongTask5sMs": 125,
+        "countdownStartMs": 2767.7,
+        "countdownEndMs": 5948.3,
+        "sceneReadyMs": 15640.2,
+        "countdownLongTasksCount": 2,
+        "countdownOver50Count": 2,
+        "countdownMaxLongTaskMs": 192,
+        "leaderFrameSamples": 173,
+        "leaderDroppedFrames": 2,
+        "leaderDroppedPct": 1.16,
+        "offscreenCanvasSupported": true,
+        "workerSupported": true,
+        "assetsBuildMode": "worker-offscreencanvas",
+        "webglRenderer": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "hasCanvasInDom": true
+      },
+      "network": {
+        "totalRequests": 42,
+        "firstLoadJsKbTransferred": 706.4,
+        "totalJsKbTransferred": 706.4,
+        "videoKbTransferred": 0,
+        "chunkWaterfall": [
+          {
+            "file": "2q5q0zic3gx-t.js",
+            "startMs": 612,
+            "endMs": 1560,
+            "kb": 13.5
+          },
+          {
+            "file": "3jagh9gy9pg57.js",
+            "startMs": 613,
+            "endMs": 2229,
+            "kb": 64.8
+          },
+          {
+            "file": "2byp8osodtoq1.js",
+            "startMs": 614,
+            "endMs": 2100,
+            "kb": 48.9
+          },
+          {
+            "file": "turbopack-2lihmh2pdnr2x.js",
+            "startMs": 615,
+            "endMs": 1367,
+            "kb": 4.5
+          },
+          {
+            "file": "12zzghlqdi8c5.js",
+            "startMs": 616,
+            "endMs": 1999,
+            "kb": 3.8
+          },
+          {
+            "file": "176bjgdael3-w.js",
+            "startMs": 616,
+            "endMs": 2066,
+            "kb": 1.3
+          },
+          {
+            "file": "0wnp_khy8c7az.js",
+            "startMs": 617,
+            "endMs": 2245,
+            "kb": 12.6
+          },
+          {
+            "file": "3ox4hi15c1mt4.js",
+            "startMs": 617,
+            "endMs": 2629,
+            "kb": 10.3
+          },
+          {
+            "file": "219jm-67h6-yc.js",
+            "startMs": 2956,
+            "endMs": 3553,
+            "kb": 0.6
+          },
+          {
+            "file": "0b686ka4o49r8.js",
+            "startMs": 2960,
+            "endMs": 3902,
+            "kb": 27.4
+          },
+          {
+            "file": "2_g-wpm02wq3r.js",
+            "startMs": 2962,
+            "endMs": 3769,
+            "kb": 13.7
+          },
+          {
+            "file": "3f8gi3-am5_2u.js",
+            "startMs": 2964,
+            "endMs": 5131,
+            "kb": 134.8
+          },
+          {
+            "file": "3mekym6oopcw7.js",
+            "startMs": 2967,
+            "endMs": 3600,
+            "kb": 2.6
+          },
+          {
+            "file": "1yqbgymbq2x6n.js",
+            "startMs": 2970,
+            "endMs": 4680,
+            "kb": 58.8
+          },
+          {
+            "file": "3yi63gvpwmvxz.js",
+            "startMs": 2972,
+            "endMs": 5218,
+            "kb": 100.5
+          },
+          {
+            "file": "0r9dymm41bpsg.js",
+            "startMs": 5453,
+            "endMs": 6047,
+            "kb": 0.8
+          },
+          {
+            "file": "335rz07fk8xuy.js",
+            "startMs": 6085,
+            "endMs": 6667,
+            "kb": 0.6
+          },
+          {
+            "file": "1e7u3efifyzcd.js",
+            "startMs": 6088,
+            "endMs": 6965,
+            "kb": 12.5
+          },
+          {
+            "file": "3q_ozmus-9z5i.js",
+            "startMs": 6090,
+            "endMs": 6932,
+            "kb": 11
+          },
+          {
+            "file": "0yh534yakb4_f.js",
+            "startMs": 6093,
+            "endMs": 7196,
+            "kb": 38.7
+          },
+          {
+            "file": "1pjk0ee7nkh6o.js",
+            "startMs": 6096,
+            "endMs": 7083,
+            "kb": 19.7
+          },
+          {
+            "file": "35b5bncew3ta9.js",
+            "startMs": 6100,
+            "endMs": 7128,
+            "kb": 22.4
+          },
+          {
+            "file": "2wkfnyhn7qfu5.js",
+            "startMs": 7299,
+            "endMs": 7880,
+            "kb": 2.2
+          },
+          {
+            "file": "2nzrjt00hh4mz.js",
+            "startMs": 7302,
+            "endMs": 7931,
+            "kb": 2.8
+          },
+          {
+            "file": "2bsdpcjtn4ry8.js",
+            "startMs": 7304,
+            "endMs": 7962,
+            "kb": 3.8
+          },
+          {
+            "file": "2i3hzk6iuc75z.js",
+            "startMs": 7306,
+            "endMs": 7977,
+            "kb": 5.2
+          },
+          {
+            "file": "0t8ee839_1k8s.js",
+            "startMs": 7309,
+            "endMs": 7946,
+            "kb": 2.4
+          },
+          {
+            "file": "2rut3ps9zw1w6.js",
+            "startMs": 7311,
+            "endMs": 7998,
+            "kb": 6.4
+          },
+          {
+            "file": "0n_hin5ocrt1n.js",
+            "startMs": 8032,
+            "endMs": 8813,
+            "kb": 39.3
+          },
+          {
+            "file": "1qan_k0na5o2o.js",
+            "startMs": 8866,
+            "endMs": 9461,
+            "kb": 3.1
+          },
+          {
+            "file": "0zmar-s6a7sol.js",
+            "startMs": 9498,
+            "endMs": 10111,
+            "kb": 5.2
+          },
+          {
+            "file": "406dcagzpwia2.js",
+            "startMs": 10148,
+            "endMs": 10779,
+            "kb": 4.9
+          },
+          {
+            "file": "1x11-7tc5dpjy.js",
+            "startMs": 10151,
+            "endMs": 10826,
+            "kb": 11.3
+          },
+          {
+            "file": "24dnj-qprmrj8.js",
+            "startMs": 10840,
+            "endMs": 11460,
+            "kb": 8.7
+          },
+          {
+            "file": "turbopack-worker-1hrsqshz0gfey.js",
+            "startMs": 11469,
+            "endMs": null,
+            "kb": 0
+          },
+          {
+            "file": "1_pqvfs5c2jcq.js",
+            "startMs": 12452,
+            "endMs": 13042,
+            "kb": 0.6
+          },
+          {
+            "file": "1demnjbcwni3x.js",
+            "startMs": 12464,
+            "endMs": 13089,
+            "kb": 6.5
+          },
+          {
+            "file": "30boba8-bv9v4.js",
+            "startMs": 13356,
+            "endMs": 13955,
+            "kb": 0.5
+          }
+        ],
+        "competingRequestsDuringCountdown": [
+          {
+            "file": "219jm-67h6-yc.js",
+            "type": "Script",
+            "startMs": 2956,
+            "endMs": 3553,
+            "kb": 0.6
+          },
+          {
+            "file": "0b686ka4o49r8.js",
+            "type": "Script",
+            "startMs": 2960,
+            "endMs": 3902,
+            "kb": 27.4
+          },
+          {
+            "file": "2_g-wpm02wq3r.js",
+            "type": "Script",
+            "startMs": 2962,
+            "endMs": 3769,
+            "kb": 13.7
+          },
+          {
+            "file": "3f8gi3-am5_2u.js",
+            "type": "Script",
+            "startMs": 2964,
+            "endMs": 5131,
+            "kb": 134.8
+          },
+          {
+            "file": "3mekym6oopcw7.js",
+            "type": "Script",
+            "startMs": 2967,
+            "endMs": 3600,
+            "kb": 2.6
+          },
+          {
+            "file": "1yqbgymbq2x6n.js",
+            "type": "Script",
+            "startMs": 2970,
+            "endMs": 4680,
+            "kb": 58.8
+          },
+          {
+            "file": "3yi63gvpwmvxz.js",
+            "type": "Script",
+            "startMs": 2972,
+            "endMs": 5218,
+            "kb": 100.5
+          },
+          {
+            "file": "0r9dymm41bpsg.js",
+            "type": "Script",
+            "startMs": 5453,
+            "endMs": 6047,
+            "kb": 0.8
+          }
+        ],
+        "videoStartMs": null
+      },
+      "traceSummary": null,
+      "consoleErrors": []
+    }
+  ],
+  "headers": [
+    {
+      "targetName": "local-prod",
+      "headers": [
+        {
+          "path": "/media/CREDITS.md",
+          "status": 200,
+          "cacheControl": "public, max-age=31536000, immutable",
+          "acceptRanges": "bytes",
+          "contentLength": "442",
+          "rangeStatus": 206,
+          "contentRange": "bytes 0-31/442"
+        }
+      ]
+    }
+  ]
+}

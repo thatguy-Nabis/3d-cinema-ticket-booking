@@ -1,7 +1,6 @@
 'use client';
 
 import {
-  useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -11,21 +10,11 @@ import { useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { HALL, HALL_DERIVED } from '@/config/hall.config';
 import { QUALITY_CONFIG } from '@/lib/quality';
+import { getSceneGeometry, getSceneTexture } from '@/lib/sceneAssetsCache';
 import {
   useBookingStore,
   type QualityTier,
 } from '@/store/useBookingStore';
-import {
-  createCurvedMaskingBorderGeometry,
-  createCurvedScreenGeometry,
-  createCurvedStagePlatformGeometry,
-  createCurvedStageStripGeometry,
-} from './builders/createScreenGeometry';
-import {
-  createAcousticFabricNormalTexture,
-  createScreenPerforationTexture,
-  createSoftRadialSpillTexture,
-} from './builders/createTextures';
 
 const FRONT_WALL_Z = HALL.frontWallZ;
 const STAGE_HEIGHT = 0.22;
@@ -78,52 +67,19 @@ export function Screen({ materialRef, quality }: ScreenProps) {
     };
   }, []);
 
-  const screenGeometry = useMemo(
-    () =>
-      createCurvedScreenGeometry(
-        HALL_DERIVED.screenWidth,
-        HALL_DERIVED.screenHeight,
-        HALL_DERIVED.screenCurveDepth,
-        96,
-        24,
-      ),
-    [],
-  );
-  const borderGeometry = useMemo(
-    () =>
-      createCurvedMaskingBorderGeometry(
-        HALL_DERIVED.screenBorderWidth,
-        0.08,
-        0.04,
-      ),
-    [],
-  );
-  const stageGeometry = useMemo(
-    () =>
-      createCurvedStagePlatformGeometry(
-        HALL_DERIVED.screenStageWidth,
-        STAGE_HEIGHT,
-        0.62,
-        FRONT_WALL_Z,
-        0.03,
-        64,
-      ),
-    [],
-  );
+  const screenGeometry = useMemo(() => getSceneGeometry('screenCurved'), []);
+  const borderGeometry = useMemo(() => getSceneGeometry('screenBorder'), []);
+  const stageGeometry = useMemo(() => getSceneGeometry('screenStage'), []);
   const stageStripGeometry = useMemo(
-    () =>
-      createCurvedStageStripGeometry(
-        HALL_DERIVED.screenStageWidth - 0.16,
-        STAGE_HEIGHT - 0.045,
-        0.626,
-        0.01,
-        64,
-      ),
+    () => getSceneGeometry('screenStageStrip'),
     [],
   );
 
-  const spillTexture = useMemo(() => createSoftRadialSpillTexture(), []);
-  const perfTexture = useMemo(() => createScreenPerforationTexture(), []);
+  const spillTexture = useMemo(() => getSceneTexture('softRadialSpill'), []);
+  const perfTexture = useMemo(
+    () => getSceneTexture('screenPerforation'),
+    [],
+  );
   const perfRepeat = useMemo(
     () =>
       new THREE.Vector2(
@@ -133,7 +89,7 @@ export function Screen({ materialRef, quality }: ScreenProps) {
     [],
   );
   const fabricNormalTexture = useMemo(
-    () => createAcousticFabricNormalTexture(),
+    () => getSceneTexture('acousticFabricNormal'),
     [],
   );
   const borderNormalScale = useMemo(() => new THREE.Vector2(0.45, 0.45), []);
@@ -142,26 +98,6 @@ export function Screen({ materialRef, quality }: ScreenProps) {
 
   const frontPanelsRef = useRef<THREE.InstancedMesh>(null);
   const shaderSetupRef = useRef<boolean>(false);
-
-  useEffect(() => {
-    return () => {
-      screenGeometry.dispose();
-      borderGeometry.dispose();
-      stageGeometry.dispose();
-      stageStripGeometry.dispose();
-      spillTexture.dispose();
-      perfTexture.dispose();
-      fabricNormalTexture.dispose();
-    };
-  }, [
-    borderGeometry,
-    fabricNormalTexture,
-    perfTexture,
-    screenGeometry,
-    spillTexture,
-    stageGeometry,
-    stageStripGeometry,
-  ]);
 
   // Configure screen micro-perforation, +5% center hot-spot, vignette, and 0.86 cap
   // so video luminance stays safely below the 0.95 bloom threshold (no bloom pulse).
@@ -174,12 +110,18 @@ export function Screen({ materialRef, quality }: ScreenProps) {
     if (!shaderSetupRef.current) {
       shaderSetupRef.current = true;
       const strengthUniform = { value: targetPerfStrength };
+      const videoMapUniform: { value: THREE.Texture | null } = { value: null };
+      const videoMixUniform = { value: 0 };
       mat.userData.perfStrengthUniform = strengthUniform;
-      mat.customProgramCacheKey = () => 'cinema-screen-surface-v2';
+      mat.userData.videoMapUniform = videoMapUniform;
+      mat.userData.videoMixUniform = videoMixUniform;
+      mat.customProgramCacheKey = () => 'cinema-screen-surface-v3';
       mat.onBeforeCompile = (shader) => {
         shader.uniforms.uPerfMap = { value: perfTexture };
         shader.uniforms.uPerfStrength = strengthUniform;
         shader.uniforms.uPerfRepeat = { value: perfRepeat };
+        shader.uniforms.uVideoMap = videoMapUniform;
+        shader.uniforms.uVideoMix = videoMixUniform;
 
         shader.vertexShader = shader.vertexShader
           .replace(
@@ -200,11 +142,19 @@ vScreenUv = uv;`,
 uniform sampler2D uPerfMap;
 uniform float uPerfStrength;
 uniform vec2 uPerfRepeat;
+uniform sampler2D uVideoMap;
+uniform float uVideoMix;
 varying vec2 vScreenUv;`,
           )
           .replace(
             '#include <map_fragment>',
             `#include <map_fragment>
+#ifdef USE_MAP
+if (uVideoMix > 0.001) {
+  vec4 vidSample = texture2D(uVideoMap, vScreenUv);
+  diffuseColor.rgb = mix(diffuseColor.rgb, vidSample.rgb, clamp(uVideoMix, 0.0, 1.0));
+}
+#endif
 vec2 screenCentered = vScreenUv - 0.5;
 float screenR2 = dot(screenCentered, screenCentered);
 float lensFalloff = 1.05 - screenR2 * 0.25;

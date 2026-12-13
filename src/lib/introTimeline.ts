@@ -1,4 +1,3 @@
-import * as THREE from 'three';
 import { CAMERA_POSES, HALL, HALL_DERIVED } from '@/config/hall.config';
 
 export type IntroTimelineSample = {
@@ -13,8 +12,18 @@ export type IntroTimelineSample = {
   lightingMix: number; // 0 (antechamber/vestibule) -> 1 (LOBBY hall lighting)
 };
 
-export const OUTER_DOOR_MAX_RAD = THREE.MathUtils.degToRad(105);
-export const HALL_DOOR_MAX_RAD = THREE.MathUtils.degToRad(90);
+type Vec3Tuple = readonly [number, number, number];
+
+function degToRad(deg: number): number {
+  return (deg * Math.PI) / 180;
+}
+
+function lerpScalar(a: number, b: number, t: number): number {
+  return a + (b - a) * t;
+}
+
+export const OUTER_DOOR_MAX_RAD = degToRad(105);
+export const HALL_DOOR_MAX_RAD = degToRad(90);
 
 export const OUTER_DOOR_SEAM_HALF = 0.002;
 export const OUTER_DOOR_LEAF_W = HALL.outerDoorLeafWidth; // 1.0 m
@@ -24,57 +33,115 @@ const DOOR_X = HALL_DERIVED.hallDoorCenterX;
 const OUTER_Z = HALL_DERIVED.outerDoorZ;
 const FRONT_Z = HALL.frontWallZ;
 
-const ANTECHAMBER_START_POS: [number, number, number] = [
-  DOOR_X,
-  1.35,
-  OUTER_Z - 4.1,
-];
-const ANTECHAMBER_START_TARGET: [number, number, number] = [
-  DOOR_X,
-  1.15,
-  OUTER_Z,
-];
+const ANTECHAMBER_START_POS: Vec3Tuple = [DOOR_X, 1.35, OUTER_Z - 4.1];
+const ANTECHAMBER_START_TARGET: Vec3Tuple = [DOOR_X, 1.15, OUTER_Z];
 const ANTECHAMBER_START_FOV = 46;
 
-const DOOR_PUSH_POS: [number, number, number] = [DOOR_X, 1.55, OUTER_Z - 1.6];
-const DOOR_PUSH_TARGET: [number, number, number] = [DOOR_X, 1.55, FRONT_Z - 3.5];
+const DOOR_PUSH_POS: Vec3Tuple = [DOOR_X, 1.55, OUTER_Z - 1.6];
+const DOOR_PUSH_TARGET: Vec3Tuple = [DOOR_X, 1.55, FRONT_Z - 3.5];
 const DOOR_PUSH_FOV = 49;
 
-const VESTIBULE_END_POS: [number, number, number] = [
-  DOOR_X,
-  1.65,
-  FRONT_Z - 1.1,
-];
-const VESTIBULE_END_TARGET: [number, number, number] = [
-  DOOR_X,
-  1.65,
-  FRONT_Z + 4.5,
-];
+const VESTIBULE_END_POS: Vec3Tuple = [DOOR_X, 1.65, FRONT_Z - 1.1];
+const VESTIBULE_END_TARGET: Vec3Tuple = [DOOR_X, 1.65, FRONT_Z + 4.5];
 const VESTIBULE_FOV = 52;
 
-const HALL_ENTRY_CURVE = new THREE.CatmullRomCurve3(
-  [
-    new THREE.Vector3(...VESTIBULE_END_POS),
-    new THREE.Vector3(DOOR_X, 1.65, FRONT_Z),
-    new THREE.Vector3(DOOR_X + 0.22, 1.88, 0.85),
-    new THREE.Vector3(-5.25, 3.25, 1.85),
-    new THREE.Vector3(...CAMERA_POSES.lobby.position),
-  ],
-  false,
-  'centripetal',
-  0.5,
-);
+const HALL_ENTRY_POINTS: readonly Vec3Tuple[] = [
+  VESTIBULE_END_POS,
+  [DOOR_X, 1.65, FRONT_Z],
+  [DOOR_X + 0.22, 1.88, 0.85],
+  [-5.25, 3.25, 1.85],
+  CAMERA_POSES.lobby.position,
+];
 
-const HALL_TARGET_CURVE = new THREE.CatmullRomCurve3(
-  [
-    new THREE.Vector3(...VESTIBULE_END_TARGET),
-    new THREE.Vector3(-4.2, 1.75, 7.2),
-    new THREE.Vector3(...CAMERA_POSES.lobby.target),
-  ],
-  false,
-  'centripetal',
-  0.5,
-);
+const HALL_TARGET_POINTS: readonly Vec3Tuple[] = [
+  VESTIBULE_END_TARGET,
+  [-4.2, 1.75, 7.2],
+  CAMERA_POSES.lobby.target,
+];
+
+function evalNonuniformCatmullRomAxis(
+  x0: number,
+  x1: number,
+  x2: number,
+  x3: number,
+  dt0: number,
+  dt1: number,
+  dt2: number,
+  t: number,
+): number {
+  let t1 = (x1 - x0) / dt0 - (x2 - x0) / (dt0 + dt1) + (x2 - x1) / dt1;
+  let t2 = (x2 - x1) / dt1 - (x3 - x1) / (dt1 + dt2) + (x3 - x2) / dt2;
+  t1 *= dt1;
+  t2 *= dt1;
+
+  const c0 = x1;
+  const c1 = t1;
+  const c2 = -3 * x1 + 3 * x2 - 2 * t1 - t2;
+  const c3 = 2 * x1 - 2 * x2 + t1 + t2;
+
+  const t2Sq = t * t;
+  return c0 + c1 * t + c2 * t2Sq + c3 * t2Sq * t;
+}
+
+function distSq3(a: Vec3Tuple, b: Vec3Tuple): number {
+  const dx = a[0] - b[0];
+  const dy = a[1] - b[1];
+  const dz = a[2] - b[2];
+  return dx * dx + dy * dy + dz * dz;
+}
+
+/**
+ * Pure-TS centripetal Catmull-Rom spline evaluator matching Three.js
+ * `CatmullRomCurve3(points, false, 'centripetal', 0.5).getPoint(u)` identically
+ * without pulling `three` into the initial client bundle.
+ */
+function sampleCentripetalSpline(
+  points: readonly Vec3Tuple[],
+  u: number,
+): [number, number, number] {
+  const l = points.length;
+  const p = (l - 1) * u;
+  let intPoint = Math.floor(p);
+  let weight = p - intPoint;
+
+  if (weight === 0 && intPoint === l - 1) {
+    intPoint = l - 2;
+    weight = 1;
+  }
+
+  const p0: Vec3Tuple =
+    intPoint > 0
+      ? points[intPoint - 1]
+      : [
+          points[0][0] - points[1][0] + points[0][0],
+          points[0][1] - points[1][1] + points[0][1],
+          points[0][2] - points[1][2] + points[0][2],
+        ];
+  const p1 = points[intPoint];
+  const p2 = points[intPoint + 1];
+  const p3: Vec3Tuple =
+    intPoint + 2 < l
+      ? points[intPoint + 2]
+      : [
+          points[l - 1][0] - points[l - 2][0] + points[l - 1][0],
+          points[l - 1][1] - points[l - 2][1] + points[l - 1][1],
+          points[l - 1][2] - points[l - 2][2] + points[l - 1][2],
+        ];
+
+  let dt0 = Math.pow(distSq3(p0, p1), 0.25);
+  let dt1 = Math.pow(distSq3(p1, p2), 0.25);
+  let dt2 = Math.pow(distSq3(p2, p3), 0.25);
+
+  if (dt1 < 1e-4) dt1 = 1.0;
+  if (dt0 < 1e-4) dt0 = dt1;
+  if (dt2 < 1e-4) dt2 = dt1;
+
+  return [
+    evalNonuniformCatmullRomAxis(p0[0], p1[0], p2[0], p3[0], dt0, dt1, dt2, weight),
+    evalNonuniformCatmullRomAxis(p0[1], p1[1], p2[1], p3[1], dt0, dt1, dt2, weight),
+    evalNonuniformCatmullRomAxis(p0[2], p1[2], p2[2], p3[2], dt0, dt1, dt2, weight),
+  ];
+}
 
 function clamp01(value: number): number {
   if (!Number.isFinite(value)) return 0;
@@ -103,8 +170,8 @@ function smoothstep01(edge0: number, edge1: number, x: number): number {
 }
 
 function lerpTuple3(
-  a: readonly [number, number, number],
-  b: readonly [number, number, number],
+  a: Vec3Tuple,
+  b: Vec3Tuple,
   t: number,
 ): [number, number, number] {
   return [
@@ -194,19 +261,17 @@ export function introTimeline(progress: number): IntroTimelineSample {
     const t = easePower2InOut(segmentProgress(p, 0.02, 0.28));
     position = lerpTuple3(ANTECHAMBER_START_POS, DOOR_PUSH_POS, t);
     target = lerpTuple3(ANTECHAMBER_START_TARGET, DOOR_PUSH_TARGET, t);
-    fov = THREE.MathUtils.lerp(ANTECHAMBER_START_FOV, DOOR_PUSH_FOV, t);
+    fov = lerpScalar(ANTECHAMBER_START_FOV, DOOR_PUSH_FOV, t);
   } else if (p < 0.7) {
     const t = easeSineInOut(segmentProgress(p, 0.28, 0.7));
     position = lerpTuple3(DOOR_PUSH_POS, VESTIBULE_END_POS, t);
     target = lerpTuple3(DOOR_PUSH_TARGET, VESTIBULE_END_TARGET, t);
-    fov = THREE.MathUtils.lerp(DOOR_PUSH_FOV, VESTIBULE_FOV, t);
+    fov = lerpScalar(DOOR_PUSH_FOV, VESTIBULE_FOV, t);
   } else if (p < 1.0) {
     const u = easePower2InOut(segmentProgress(p, 0.7, 1.0));
-    const curvePos = HALL_ENTRY_CURVE.getPoint(u);
-    const curveTarget = HALL_TARGET_CURVE.getPoint(u);
-    position = [curvePos.x, curvePos.y, curvePos.z];
-    target = [curveTarget.x, curveTarget.y, curveTarget.z];
-    fov = THREE.MathUtils.lerp(VESTIBULE_FOV, CAMERA_POSES.lobby.fov, u);
+    position = sampleCentripetalSpline(HALL_ENTRY_POINTS, u);
+    target = sampleCentripetalSpline(HALL_TARGET_POINTS, u);
+    fov = lerpScalar(VESTIBULE_FOV, CAMERA_POSES.lobby.fov, u);
   } else {
     position = [...CAMERA_POSES.lobby.position];
     target = [...CAMERA_POSES.lobby.target];

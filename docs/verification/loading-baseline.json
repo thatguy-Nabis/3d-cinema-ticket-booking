@@ -1,0 +1,865 @@
+{
+  "timestamp": "2026-12-13T04:53:14.032Z",
+  "mode": "baseline",
+  "isHeadedGpu": true,
+  "bundle": {
+    "isRootStatic": true,
+    "firstLoadTotalRawKb": 1273.56,
+    "firstLoadTotalGzipKb": 391.35,
+    "firstLoadScripts": [
+      {
+        "file": "/_next/static/chunks/3jagh9gy9pg57.js",
+        "rawKb": 203.27,
+        "gzipKb": 64.37
+      },
+      {
+        "file": "/_next/static/chunks/2byp8osodtoq1.js",
+        "rawKb": 178.82,
+        "gzipKb": 48.45
+      },
+      {
+        "file": "/_next/static/chunks/turbopack-2lihmh2pdnr2x.js",
+        "rawKb": 10.3,
+        "gzipKb": 4.07
+      },
+      {
+        "file": "/_next/static/chunks/3kd0gwfm-w7nu.js",
+        "rawKb": 13.43,
+        "gzipKb": 3.43
+      },
+      {
+        "file": "/_next/static/chunks/3ec4jidhyo8q6.js",
+        "rawKb": 6.12,
+        "gzipKb": 2.36
+      },
+      {
+        "file": "/_next/static/chunks/42te0ln94fyf8.js",
+        "rawKb": 51.6,
+        "gzipKb": 20.59
+      },
+      {
+        "file": "/_next/static/chunks/17wsu1w1qw5k1.js",
+        "rawKb": 476.65,
+        "gzipKb": 139.13
+      },
+      {
+        "file": "/_next/static/chunks/3n71l-bp30uua.js",
+        "rawKb": 181.31,
+        "gzipKb": 57.17
+      },
+      {
+        "file": "/_next/static/chunks/0cz1d0mv5g_q7.js",
+        "rawKb": 109.96,
+        "gzipKb": 38.7
+      },
+      {
+        "file": "/_next/static/chunks/3q565x6n3g3e8.js",
+        "rawKb": 42.12,
+        "gzipKb": 13.08
+      }
+    ],
+    "top10Chunks": [
+      {
+        "file": "1giqbmq4rfpca.js",
+        "rawKb": 830.5,
+        "gzipKb": 235.56
+      },
+      {
+        "file": "17wsu1w1qw5k1.js",
+        "rawKb": 476.65,
+        "gzipKb": 139.13
+      },
+      {
+        "file": "3jagh9gy9pg57.js",
+        "rawKb": 203.27,
+        "gzipKb": 64.37
+      },
+      {
+        "file": "3n71l-bp30uua.js",
+        "rawKb": 181.31,
+        "gzipKb": 57.17
+      },
+      {
+        "file": "2byp8osodtoq1.js",
+        "rawKb": 178.82,
+        "gzipKb": 48.45
+      },
+      {
+        "file": "0cz1d0mv5g_q7.js",
+        "rawKb": 109.96,
+        "gzipKb": 38.7
+      },
+      {
+        "file": "42te0ln94fyf8.js",
+        "rawKb": 51.6,
+        "gzipKb": 20.59
+      },
+      {
+        "file": "3q565x6n3g3e8.js",
+        "rawKb": 42.12,
+        "gzipKb": 13.08
+      },
+      {
+        "file": "0hjycqfqown5h.js",
+        "rawKb": 36.5,
+        "gzipKb": 11.71
+      },
+      {
+        "file": "2i5u2s0pf2vfg.js",
+        "rawKb": 17.67,
+        "gzipKb": 6.39
+      }
+    ],
+    "totalChunkCount": 15
+  },
+  "runs": [
+    {
+      "targetName": "local-prod",
+      "profile": "unthrottled",
+      "label": "Unthrottled",
+      "targetUrl": "http://127.0.0.1:3005",
+      "metrics": {
+        "fcpMs": 1012,
+        "lcpMs": 2260,
+        "tbt5sMs": 2912,
+        "longTasks5sCount": 6,
+        "maxLongTask5sMs": 2002,
+        "countdownStartMs": 975.5,
+        "countdownEndMs": 5854.8,
+        "sceneReadyMs": 6704,
+        "countdownLongTasksCount": 5,
+        "countdownOver50Count": 5,
+        "countdownMaxLongTaskMs": 2002,
+        "leaderFrameSamples": 3,
+        "leaderDroppedFrames": 2,
+        "leaderDroppedPct": 66.67,
+        "offscreenCanvasSupported": true,
+        "workerSupported": true,
+        "assetsBuildMode": "unknown (no loadManager)",
+        "webglRenderer": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "hasCanvasInDom": true
+      },
+      "network": {
+        "totalRequests": 16,
+        "firstLoadJsKbTransferred": 595,
+        "totalJsKbTransferred": 595,
+        "videoKbTransferred": 0,
+        "chunkWaterfall": [
+          {
+            "file": "3q565x6n3g3e8.js",
+            "startMs": 38,
+            "endMs": 99,
+            "kb": 13.5
+          },
+          {
+            "file": "3jagh9gy9pg57.js",
+            "startMs": 39,
+            "endMs": 134,
+            "kb": 64.8
+          },
+          {
+            "file": "2byp8osodtoq1.js",
+            "startMs": 39,
+            "endMs": 124,
+            "kb": 48.9
+          },
+          {
+            "file": "turbopack-2lihmh2pdnr2x.js",
+            "startMs": 39,
+            "endMs": 100,
+            "kb": 4.5
+          },
+          {
+            "file": "3kd0gwfm-w7nu.js",
+            "startMs": 39,
+            "endMs": 103,
+            "kb": 3.8
+          },
+          {
+            "file": "3ec4jidhyo8q6.js",
+            "startMs": 39,
+            "endMs": 117,
+            "kb": 2.7
+          },
+          {
+            "file": "42te0ln94fyf8.js",
+            "startMs": 39,
+            "endMs": 132,
+            "kb": 21
+          },
+          {
+            "file": "17wsu1w1qw5k1.js",
+            "startMs": 39,
+            "endMs": 164,
+            "kb": 139.6
+          },
+          {
+            "file": "3n71l-bp30uua.js",
+            "startMs": 40,
+            "endMs": 146,
+            "kb": 57.6
+          },
+          {
+            "file": "0y5f6doof15hj.js",
+            "startMs": 587,
+            "endMs": 596,
+            "kb": 2.5
+          },
+          {
+            "file": "1giqbmq4rfpca.js",
+            "startMs": 589,
+            "endMs": 648,
+            "kb": 236.1
+          }
+        ],
+        "competingRequestsDuringCountdown": [],
+        "videoStartMs": null
+      },
+      "traceSummary": {
+        "totalRunTaskMs": 0,
+        "topCosts": [
+          {
+            "name": "RunMicrotasks",
+            "totalMs": 3425.3
+          },
+          {
+            "name": "TimerFire",
+            "totalMs": 3271.8
+          },
+          {
+            "name": "FunctionCall:E (3jagh9gy9pg57.js)",
+            "totalMs": 2502.4
+          },
+          {
+            "name": "FireAnimationFrame",
+            "totalMs": 699.7
+          },
+          {
+            "name": "FunctionCall:anonymous (1giqbmq4rfpca.js)",
+            "totalMs": 592.5
+          },
+          {
+            "name": "FireIdleCallback",
+            "totalMs": 133.9
+          },
+          {
+            "name": "FunctionCall:a (3n71l-bp30uua.js)",
+            "totalMs": 133.7
+          },
+          {
+            "name": "MinorGC",
+            "totalMs": 71.3
+          },
+          {
+            "name": "Layout",
+            "totalMs": 68.5
+          },
+          {
+            "name": "FunctionCall:y (3n71l-bp30uua.js)",
+            "totalMs": 67.3
+          }
+        ]
+      },
+      "consoleErrors": []
+    },
+    {
+      "targetName": "local-prod",
+      "profile": "slow-4g-cpu4x",
+      "label": "Slow 4G + 4x CPU",
+      "targetUrl": "http://127.0.0.1:3005",
+      "metrics": {
+        "fcpMs": 3840,
+        "lcpMs": 4588,
+        "tbt5sMs": 1310,
+        "longTasks5sCount": 8,
+        "maxLongTask5sMs": 528,
+        "countdownStartMs": 4537.9,
+        "countdownEndMs": 16228,
+        "sceneReadyMs": 16228,
+        "countdownLongTasksCount": 12,
+        "countdownOver50Count": 9,
+        "countdownMaxLongTaskMs": 9157,
+        "leaderFrameSamples": 20,
+        "leaderDroppedFrames": 19,
+        "leaderDroppedPct": 95,
+        "offscreenCanvasSupported": true,
+        "workerSupported": true,
+        "assetsBuildMode": "unknown (no loadManager)",
+        "webglRenderer": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "hasCanvasInDom": true
+      },
+      "network": {
+        "totalRequests": 16,
+        "firstLoadJsKbTransferred": 595,
+        "totalJsKbTransferred": 595,
+        "videoKbTransferred": 0,
+        "chunkWaterfall": [
+          {
+            "file": "3q565x6n3g3e8.js",
+            "startMs": 232,
+            "endMs": 832,
+            "kb": 13.5
+          },
+          {
+            "file": "3jagh9gy9pg57.js",
+            "startMs": 234,
+            "endMs": 2047,
+            "kb": 64.8
+          },
+          {
+            "file": "2byp8osodtoq1.js",
+            "startMs": 235,
+            "endMs": 1720,
+            "kb": 48.9
+          },
+          {
+            "file": "turbopack-2lihmh2pdnr2x.js",
+            "startMs": 238,
+            "endMs": 946,
+            "kb": 4.5
+          },
+          {
+            "file": "3kd0gwfm-w7nu.js",
+            "startMs": 239,
+            "endMs": 1090,
+            "kb": 3.8
+          },
+          {
+            "file": "3ec4jidhyo8q6.js",
+            "startMs": 239,
+            "endMs": 1169,
+            "kb": 2.7
+          },
+          {
+            "file": "42te0ln94fyf8.js",
+            "startMs": 240,
+            "endMs": 1811,
+            "kb": 21
+          },
+          {
+            "file": "17wsu1w1qw5k1.js",
+            "startMs": 242,
+            "endMs": 2840,
+            "kb": 139.6
+          },
+          {
+            "file": "3n71l-bp30uua.js",
+            "startMs": 243,
+            "endMs": 2489,
+            "kb": 57.6
+          },
+          {
+            "file": "0y5f6doof15hj.js",
+            "startMs": 3679,
+            "endMs": 3863,
+            "kb": 2.5
+          },
+          {
+            "file": "1giqbmq4rfpca.js",
+            "startMs": 3699,
+            "endMs": 5051,
+            "kb": 236.1
+          }
+        ],
+        "competingRequestsDuringCountdown": [],
+        "videoStartMs": null
+      },
+      "traceSummary": {
+        "totalRunTaskMs": 0,
+        "topCosts": [
+          {
+            "name": "FunctionCall:E (3jagh9gy9pg57.js)",
+            "totalMs": 9780
+          },
+          {
+            "name": "RunMicrotasks",
+            "totalMs": 2806.9
+          },
+          {
+            "name": "FireAnimationFrame",
+            "totalMs": 1873.5
+          },
+          {
+            "name": "TimerFire",
+            "totalMs": 1381.7
+          },
+          {
+            "name": "FunctionCall:y (3n71l-bp30uua.js)",
+            "totalMs": 1148
+          },
+          {
+            "name": "EvaluateScript (17wsu1w1qw5k1.js)",
+            "totalMs": 526.1
+          },
+          {
+            "name": "FunctionCall:anonymous (1giqbmq4rfpca.js)",
+            "totalMs": 521.5
+          },
+          {
+            "name": "EvaluateScript (1giqbmq4rfpca.js)",
+            "totalMs": 434
+          },
+          {
+            "name": "EvaluateScript (3jagh9gy9pg57.js)",
+            "totalMs": 342.7
+          },
+          {
+            "name": "Layout",
+            "totalMs": 290.6
+          }
+        ]
+      },
+      "consoleErrors": []
+    },
+    {
+      "targetName": "local-prod",
+      "profile": "fast-3g-cpu4x",
+      "label": "Fast 3G + 4x CPU",
+      "targetUrl": "http://127.0.0.1:3005",
+      "metrics": {
+        "fcpMs": 4952,
+        "lcpMs": 5736,
+        "tbt5sMs": 1007,
+        "longTasks5sCount": 4,
+        "maxLongTask5sMs": 534,
+        "countdownStartMs": 5683.2,
+        "countdownEndMs": 17856.4,
+        "sceneReadyMs": 17856.4,
+        "countdownLongTasksCount": 13,
+        "countdownOver50Count": 11,
+        "countdownMaxLongTaskMs": 9293,
+        "leaderFrameSamples": 27,
+        "leaderDroppedFrames": 25,
+        "leaderDroppedPct": 92.59,
+        "offscreenCanvasSupported": true,
+        "workerSupported": true,
+        "assetsBuildMode": "unknown (no loadManager)",
+        "webglRenderer": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "hasCanvasInDom": true
+      },
+      "network": {
+        "totalRequests": 16,
+        "firstLoadJsKbTransferred": 595,
+        "totalJsKbTransferred": 595,
+        "videoKbTransferred": 0,
+        "chunkWaterfall": [
+          {
+            "file": "3q565x6n3g3e8.js",
+            "startMs": 662,
+            "endMs": 1673,
+            "kb": 13.5
+          },
+          {
+            "file": "3jagh9gy9pg57.js",
+            "startMs": 665,
+            "endMs": 2559,
+            "kb": 64.8
+          },
+          {
+            "file": "2byp8osodtoq1.js",
+            "startMs": 668,
+            "endMs": 2410,
+            "kb": 48.9
+          },
+          {
+            "file": "turbopack-2lihmh2pdnr2x.js",
+            "startMs": 669,
+            "endMs": 2187,
+            "kb": 4.5
+          },
+          {
+            "file": "3kd0gwfm-w7nu.js",
+            "startMs": 671,
+            "endMs": 2335,
+            "kb": 3.8
+          },
+          {
+            "file": "3ec4jidhyo8q6.js",
+            "startMs": 672,
+            "endMs": 2782,
+            "kb": 2.7
+          },
+          {
+            "file": "42te0ln94fyf8.js",
+            "startMs": 675,
+            "endMs": 3029,
+            "kb": 21
+          },
+          {
+            "file": "17wsu1w1qw5k1.js",
+            "startMs": 676,
+            "endMs": 3941,
+            "kb": 139.6
+          },
+          {
+            "file": "3n71l-bp30uua.js",
+            "startMs": 677,
+            "endMs": 3568,
+            "kb": 57.6
+          },
+          {
+            "file": "0y5f6doof15hj.js",
+            "startMs": 4787,
+            "endMs": 5400,
+            "kb": 2.5
+          },
+          {
+            "file": "1giqbmq4rfpca.js",
+            "startMs": 4814,
+            "endMs": 6558,
+            "kb": 236.1
+          }
+        ],
+        "competingRequestsDuringCountdown": [],
+        "videoStartMs": null
+      },
+      "traceSummary": null,
+      "consoleErrors": []
+    },
+    {
+      "targetName": "vercel-deployed",
+      "profile": "unthrottled",
+      "label": "Unthrottled",
+      "targetUrl": "https://3d-cinema-ticket-booking.vercel.app",
+      "metrics": {
+        "fcpMs": 852,
+        "lcpMs": 1184,
+        "tbt5sMs": 2266,
+        "longTasks5sCount": 5,
+        "maxLongTask5sMs": 1686,
+        "countdownStartMs": 1098.7,
+        "countdownEndMs": 4129.5,
+        "sceneReadyMs": 4129.5,
+        "countdownLongTasksCount": 3,
+        "countdownOver50Count": 3,
+        "countdownMaxLongTaskMs": 1686,
+        "leaderFrameSamples": 22,
+        "leaderDroppedFrames": 6,
+        "leaderDroppedPct": 27.27,
+        "offscreenCanvasSupported": true,
+        "workerSupported": true,
+        "assetsBuildMode": "unknown (no loadManager)",
+        "webglRenderer": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "hasCanvasInDom": true
+      },
+      "network": {
+        "totalRequests": 16,
+        "firstLoadJsKbTransferred": 609.7,
+        "totalJsKbTransferred": 609.7,
+        "videoKbTransferred": 0,
+        "chunkWaterfall": [
+          {
+            "file": "18m7n5_nw4hw0.js",
+            "startMs": 295,
+            "endMs": 496,
+            "kb": 14.1
+          },
+          {
+            "file": "046j3zefhb_us.js",
+            "startMs": 295,
+            "endMs": 572,
+            "kb": 65.8
+          },
+          {
+            "file": "3fmslb7ou7fpa.js",
+            "startMs": 295,
+            "endMs": 647,
+            "kb": 49.3
+          },
+          {
+            "file": "turbopack-19dr8k-3m82lf.js",
+            "startMs": 295,
+            "endMs": 568,
+            "kb": 4.4
+          },
+          {
+            "file": "2sqgif55e-srk.js",
+            "startMs": 295,
+            "endMs": 569,
+            "kb": 3.7
+          },
+          {
+            "file": "34o30ahpu835b.js",
+            "startMs": 296,
+            "endMs": 643,
+            "kb": 2.7
+          },
+          {
+            "file": "1nzg0jcj6hamx.js",
+            "startMs": 296,
+            "endMs": 646,
+            "kb": 21.9
+          },
+          {
+            "file": "1obcjs3bpot9v.js",
+            "startMs": 296,
+            "endMs": 699,
+            "kb": 143.7
+          },
+          {
+            "file": "2jhtgibak_ese.js",
+            "startMs": 296,
+            "endMs": 651,
+            "kb": 60.1
+          },
+          {
+            "file": "3pvyt18eg-aa8.js",
+            "startMs": 820,
+            "endMs": 904,
+            "kb": 2.4
+          },
+          {
+            "file": "3v8jq3lui2sth.js",
+            "startMs": 822,
+            "endMs": 917,
+            "kb": 241.4
+          }
+        ],
+        "competingRequestsDuringCountdown": [],
+        "videoStartMs": null
+      },
+      "traceSummary": null,
+      "consoleErrors": []
+    },
+    {
+      "targetName": "vercel-deployed",
+      "profile": "slow-4g-cpu4x",
+      "label": "Slow 4G + 4x CPU",
+      "targetUrl": "https://3d-cinema-ticket-booking.vercel.app",
+      "metrics": {
+        "fcpMs": 4192,
+        "lcpMs": 4872,
+        "tbt5sMs": 1303,
+        "longTasks5sCount": 9,
+        "maxLongTask5sMs": 531,
+        "countdownStartMs": 4822.1,
+        "countdownEndMs": 16512.3,
+        "sceneReadyMs": 16512.3,
+        "countdownLongTasksCount": 12,
+        "countdownOver50Count": 12,
+        "countdownMaxLongTaskMs": 8997,
+        "leaderFrameSamples": 25,
+        "leaderDroppedFrames": 23,
+        "leaderDroppedPct": 92,
+        "offscreenCanvasSupported": true,
+        "workerSupported": true,
+        "assetsBuildMode": "unknown (no loadManager)",
+        "webglRenderer": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "hasCanvasInDom": true
+      },
+      "network": {
+        "totalRequests": 16,
+        "firstLoadJsKbTransferred": 609.7,
+        "totalJsKbTransferred": 609.7,
+        "videoKbTransferred": 0,
+        "chunkWaterfall": [
+          {
+            "file": "18m7n5_nw4hw0.js",
+            "startMs": 380,
+            "endMs": 1225,
+            "kb": 14.1
+          },
+          {
+            "file": "046j3zefhb_us.js",
+            "startMs": 382,
+            "endMs": 2585,
+            "kb": 65.9
+          },
+          {
+            "file": "3fmslb7ou7fpa.js",
+            "startMs": 384,
+            "endMs": 2324,
+            "kb": 49.3
+          },
+          {
+            "file": "turbopack-19dr8k-3m82lf.js",
+            "startMs": 387,
+            "endMs": 854,
+            "kb": 4.4
+          },
+          {
+            "file": "2sqgif55e-srk.js",
+            "startMs": 390,
+            "endMs": 775,
+            "kb": 3.7
+          },
+          {
+            "file": "34o30ahpu835b.js",
+            "startMs": 390,
+            "endMs": 820,
+            "kb": 2.7
+          },
+          {
+            "file": "1nzg0jcj6hamx.js",
+            "startMs": 391,
+            "endMs": 1542,
+            "kb": 21.9
+          },
+          {
+            "file": "1obcjs3bpot9v.js",
+            "startMs": 393,
+            "endMs": 3006,
+            "kb": 143.7
+          },
+          {
+            "file": "2jhtgibak_ese.js",
+            "startMs": 395,
+            "endMs": 2505,
+            "kb": 60.1
+          },
+          {
+            "file": "3pvyt18eg-aa8.js",
+            "startMs": 4052,
+            "endMs": 4266,
+            "kb": 2.4
+          },
+          {
+            "file": "3v8jq3lui2sth.js",
+            "startMs": 4065,
+            "endMs": 5438,
+            "kb": 241.5
+          }
+        ],
+        "competingRequestsDuringCountdown": [],
+        "videoStartMs": null
+      },
+      "traceSummary": null,
+      "consoleErrors": []
+    },
+    {
+      "targetName": "vercel-deployed",
+      "profile": "fast-3g-cpu4x",
+      "label": "Fast 3G + 4x CPU",
+      "targetUrl": "https://3d-cinema-ticket-booking.vercel.app",
+      "metrics": {
+        "fcpMs": 4996,
+        "lcpMs": 5648,
+        "tbt5sMs": 970,
+        "longTasks5sCount": 3,
+        "maxLongTask5sMs": 523,
+        "countdownStartMs": 5578,
+        "countdownEndMs": 17667.9,
+        "sceneReadyMs": 17667.9,
+        "countdownLongTasksCount": 14,
+        "countdownOver50Count": 12,
+        "countdownMaxLongTaskMs": 9127,
+        "leaderFrameSamples": 40,
+        "leaderDroppedFrames": 32,
+        "leaderDroppedPct": 80,
+        "offscreenCanvasSupported": true,
+        "workerSupported": true,
+        "assetsBuildMode": "unknown (no loadManager)",
+        "webglRenderer": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "hasCanvasInDom": true
+      },
+      "network": {
+        "totalRequests": 16,
+        "firstLoadJsKbTransferred": 609.7,
+        "totalJsKbTransferred": 609.7,
+        "videoKbTransferred": 0,
+        "chunkWaterfall": [
+          {
+            "file": "18m7n5_nw4hw0.js",
+            "startMs": 793,
+            "endMs": 2063,
+            "kb": 14.1
+          },
+          {
+            "file": "046j3zefhb_us.js",
+            "startMs": 796,
+            "endMs": 3429,
+            "kb": 65.8
+          },
+          {
+            "file": "3fmslb7ou7fpa.js",
+            "startMs": 798,
+            "endMs": 3121,
+            "kb": 49.2
+          },
+          {
+            "file": "turbopack-19dr8k-3m82lf.js",
+            "startMs": 799,
+            "endMs": 1743,
+            "kb": 4.5
+          },
+          {
+            "file": "2sqgif55e-srk.js",
+            "startMs": 802,
+            "endMs": 1656,
+            "kb": 3.7
+          },
+          {
+            "file": "34o30ahpu835b.js",
+            "startMs": 804,
+            "endMs": 1596,
+            "kb": 2.7
+          },
+          {
+            "file": "1nzg0jcj6hamx.js",
+            "startMs": 805,
+            "endMs": 2351,
+            "kb": 21.9
+          },
+          {
+            "file": "1obcjs3bpot9v.js",
+            "startMs": 807,
+            "endMs": 3840,
+            "kb": 143.7
+          },
+          {
+            "file": "2jhtgibak_ese.js",
+            "startMs": 808,
+            "endMs": 3367,
+            "kb": 60.1
+          },
+          {
+            "file": "3pvyt18eg-aa8.js",
+            "startMs": 4849,
+            "endMs": 5446,
+            "kb": 2.4
+          },
+          {
+            "file": "3v8jq3lui2sth.js",
+            "startMs": 4860,
+            "endMs": 6646,
+            "kb": 241.4
+          }
+        ],
+        "competingRequestsDuringCountdown": [],
+        "videoStartMs": null
+      },
+      "traceSummary": null,
+      "consoleErrors": []
+    }
+  ],
+  "headers": [
+    {
+      "targetName": "local-prod",
+      "headers": [
+        {
+          "path": "/media/CREDITS.md",
+          "status": 200,
+          "cacheControl": "public, max-age=0",
+          "acceptRanges": "bytes",
+          "contentLength": "442",
+          "rangeStatus": 206,
+          "contentRange": "bytes 0-31/442"
+        }
+      ]
+    },
+    {
+      "targetName": "vercel-deployed",
+      "headers": [
+        {
+          "path": "/media/CREDITS.md",
+          "status": 200,
+          "cacheControl": "public, max-age=0, must-revalidate",
+          "acceptRanges": "bytes",
+          "contentLength": "442",
+          "rangeStatus": 206,
+          "contentRange": "bytes 0-31/442"
+        }
+      ]
+    }
+  ]
+}

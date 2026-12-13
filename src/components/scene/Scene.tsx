@@ -1,9 +1,8 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useRef } from 'react';
-import { Environment, Lightformer } from '@react-three/drei';
+import dynamic from 'next/dynamic';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Bloom, EffectComposer } from '@react-three/postprocessing';
 import * as THREE from 'three';
 import { CAMERA_POSES } from '@/config/hall.config';
 import {
@@ -24,17 +23,26 @@ import {
   setDoorScreenRect,
 } from '@/lib/doorScreenRect';
 import {
+  computeCappedDpr,
+  detectDeviceClass,
+  detectSoftwareWebGL,
+} from '@/lib/initialQuality';
+import {
   getIntroProgress,
   jumpIntroProgress,
   subscribeIntroProgress,
 } from '@/lib/introProgress';
 import { introTimeline } from '@/lib/introTimeline';
+import { jobScheduler } from '@/lib/jobScheduler';
+import { updateS3Progress, updateS4Progress } from '@/lib/loadManager';
 import { QUALITY_CONFIG, QualityEvaluator } from '@/lib/quality';
+import { prebuildReelAssetsSliced } from '@/lib/reelAssetsCache';
 import {
   getReelDebugStats,
   isDoorsFirstFramePainted,
   scrubReelTransitionTime,
 } from '@/lib/reelController';
+import { getAllCachedTextures } from '@/lib/sceneAssetsCache';
 import { useBookingStore, type QualityTier } from '@/store/useBookingStore';
 import { CameraRig } from './CameraRig';
 import { Hall } from './Hall';
@@ -44,78 +52,263 @@ THREE.ColorManagement.enabled = true;
 
 const TONE_MAPPING_EXPOSURE = 1.0;
 
+const DynamicScenePostprocessing = dynamic(
+  () =>
+    import('./ScenePostprocessing').then((mod) => mod.ScenePostprocessing),
+  { ssr: false, loading: () => null },
+);
+
 type SceneProps = {
   hasVideoFile: boolean;
   debugMode: boolean;
 };
 
-function SceneWarmup() {
+/**
+ * Baked low-intensity procedural neutral dark auditorium environment map (PMREM,
+ * generated once without pulling drei/three-stdlib HDR/EXR loaders).
+ */
+function ProceduralEnvironment() {
+  const getThree = useThree((s) => s.get);
+
+  useEffect(() => {
+    const { gl, scene } = getThree();
+    const pmrem = new THREE.PMREMGenerator(gl);
+    const envScene = new THREE.Scene();
+
+    const makeLightPlane = (
+      hex: string,
+      intensity: number,
+      scale: [number, number, number],
+      position: [number, number, number],
+      rotation?: [number, number, number],
+    ) => {
+      const col = new THREE.Color(hex).multiplyScalar(intensity);
+      const geo = new THREE.PlaneGeometry(scale[0], scale[1]);
+      const mat = new THREE.MeshBasicMaterial({
+        color: col,
+        side: THREE.DoubleSide,
+        toneMapped: false,
+      });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(position[0], position[1], position[2]);
+      if (rotation) {
+        mesh.rotation.set(rotation[0], rotation[1], rotation[2]);
+      }
+      envScene.add(mesh);
+      return { geo, mat };
+    };
+
+    const disposables = [
+      makeLightPlane('#dcdad6', 1.2, [10, 4.5, 1], [0, 3.2, -10]),
+      makeLightPlane('#6e6e70', 0.35, [12, 1.8, 1], [-10, 3.4, 2], [0, Math.PI / 2, 0]),
+      makeLightPlane('#6e6e70', 0.35, [12, 1.8, 1], [10, 3.4, 2], [0, -Math.PI / 2, 0]),
+      makeLightPlane('#858588', 0.35, [12, 14, 1], [0, 10, 0], [Math.PI / 2, 0, 0]),
+    ];
+
+    const envRT = pmrem.fromScene(envScene, 0.04);
+    scene.environment = envRT.texture;
+    scene.environmentIntensity = 0.15;
+
+    for (const item of disposables) {
+      item.geo.dispose();
+      item.mat.dispose();
+    }
+    pmrem.dispose();
+
+    return () => {
+      if (scene.environment === envRT.texture) {
+        scene.environment = null;
+      }
+      envRT.dispose();
+    };
+  }, [getThree]);
+
+  return null;
+}
+
+function waitForCountdownSettled(signal: { cancelled: boolean }): Promise<void> {
+  const s = useBookingStore.getState();
+  if (s.appState !== 'LEADER' || s.introPhase !== 'counting') {
+    return Promise.resolve();
+  }
+  return new Promise((resolve) => {
+    const unsub = useBookingStore.subscribe((state) => {
+      if (
+        signal.cancelled ||
+        state.appState !== 'LEADER' ||
+        state.introPhase !== 'counting'
+      ) {
+        unsub();
+        resolve();
+      }
+    });
+  });
+}
+
+function SceneWarmup({ pinnedQuality }: { pinnedQuality: QualityTier | null }) {
   const gl = useThree((s) => s.gl);
   const scene = useThree((s) => s.scene);
   const camera = useThree((s) => s.camera);
   const advance = useThree((s) => s.advance);
   const invalidate = useThree((s) => s.invalidate);
-  const setSceneReady = useBookingStore((s) => s.setSceneReady);
 
   useEffect(() => {
-    let cancelled = false;
+    const signal = { cancelled: false };
     let rafId = 0;
 
     rafId = window.requestAnimationFrame(async () => {
-      if (cancelled) return;
+      if (signal.cancelled) return;
+
+      // A5: Detect software WebGL renderers early -> switch to low & surface 2D notice
+      const sw = detectSoftwareWebGL(gl.getContext());
+      if (sw.isSoftware) {
+        const store = useBookingStore.getState();
+        store.setSoftwareRenderer(true);
+        if (!pinnedQuality) {
+          store.setQuality('low');
+          store.setQualityFallbackNotice(
+            'Software 3D renderer detected — 2D seat chart may be smoother',
+          );
+        }
+      }
+
+      updateS3Progress(0.2);
+
+      // S3: Stagger texture uploads 2 per frame-budget slice so countdown never freezes
+      const textures = getAllCachedTextures();
+      const batchSize = 2;
+      const glWithInit = gl as THREE.WebGLRenderer & {
+        initTexture?: (t: THREE.Texture) => void;
+      };
+      if (typeof glWithInit.initTexture === 'function') {
+        for (let i = 0; i < textures.length; i += batchSize) {
+          if (signal.cancelled) return;
+          const batch = textures.slice(i, i + batchSize);
+          await jobScheduler.schedule(() => {
+            if (signal.cancelled) return;
+            for (const tex of batch) {
+              glWithInit.initTexture?.(tex);
+            }
+            const frac =
+              0.2 +
+              0.4 *
+                Math.min(
+                  1,
+                  (i + batch.length) / Math.max(1, textures.length),
+                );
+            updateS3Progress(frac);
+          });
+        }
+      }
+
+      if (signal.cancelled) return;
       const state = useBookingStore.getState();
       const persp = camera as THREE.PerspectiveCamera;
 
-      // Pre-warm DOORS pose & EffectComposer Bloom passes while covered by IntroLeader
-      if (state.appState === 'LEADER' || state.appState === 'DOORS') {
-        const startPose = introTimeline(0);
-        persp.position.set(...startPose.camera.position);
-        persp.fov = startPose.camera.fov;
+      const setCameraPose = (
+        pos: readonly [number, number, number],
+        target: readonly [number, number, number],
+        fov: number,
+      ) => {
+        persp.position.set(pos[0], pos[1], pos[2]);
+        persp.fov = fov;
         persp.updateProjectionMatrix();
-        persp.lookAt(...startPose.camera.target);
+        persp.lookAt(target[0], target[1], target[2]);
         persp.updateMatrixWorld();
+      };
+
+      const startPose = introTimeline(0);
+      if (state.appState === 'LEADER' || state.appState === 'DOORS') {
+        setCameraPose(
+          startPose.camera.position,
+          startPose.camera.target,
+          startPose.camera.fov,
+        );
         const rect = computeDoorScreenRectFromCamera(scene, persp);
         if (rect) {
           setDoorScreenRect(rect);
         }
       }
 
+      // S3: Parallel shader compilation if supported (avoid synchronous gl.compile during active countdown)
       logDebugEvent('shader-compile', 'warmup-during-leader');
-      try {
-        const glWithAsync = gl as THREE.WebGLRenderer & {
-          compileAsync?: (
-            s: THREE.Object3D,
-            c: THREE.Camera,
-          ) => Promise<void>;
-        };
-        if (typeof glWithAsync.compileAsync === 'function') {
+      const glWithAsync = gl as THREE.WebGLRenderer & {
+        compileAsync?: (s: THREE.Object3D, c: THREE.Camera) => Promise<void>;
+      };
+      if (typeof glWithAsync.compileAsync === 'function') {
+        try {
           await glWithAsync.compileAsync(scene, camera);
-        } else {
-          gl.compile(scene, camera);
+        } catch {
+          // ignore; fallback compile runs after countdown settles
         }
-      } catch {
-        gl.compile(scene, camera);
       }
 
-      if (cancelled) return;
-      try {
-        // Warm up EffectComposer half-float targets & Bloom shaders too (still hidden under leader)
-        advance(performance.now());
-      } catch {
-        gl.render(scene, camera);
+      if (signal.cancelled) return;
+      updateS3Progress(1);
+      updateS4Progress(0.1);
+
+      // S4 part 1: Pre-render tiny Canvas 2D film-reel sprites in <= 4 ms slices while countdown runs
+      const curState = useBookingStore.getState();
+      if (curState.webglOk && !curState.reducedMotion && curState.reelMounted) {
+        await prebuildReelAssetsSliced((frac) => {
+          updateS4Progress(0.1 + frac * 0.45);
+        });
+      } else {
+        updateS4Progress(0.55);
       }
+
+      // Defer blocking synchronous WebGL warm-up renders (advance / shader link) until 3->2->1 finishes
+      await waitForCountdownSettled(signal);
+      if (signal.cancelled) return;
+
+      await jobScheduler.schedule(() => {
+        if (signal.cancelled) return;
+        try {
+          advance(performance.now());
+        } catch {
+          gl.render(scene, camera);
+        }
+        updateS4Progress(0.8);
+      });
+
+      if (signal.cancelled) return;
+      await jobScheduler.schedule(() => {
+        if (signal.cancelled) return;
+        if (useBookingStore.getState().appState === 'LEADER') {
+          setCameraPose(
+            CAMERA_POSES.lobby.position,
+            CAMERA_POSES.lobby.target,
+            CAMERA_POSES.lobby.fov,
+          );
+        }
+        try {
+          advance(performance.now());
+        } catch {
+          gl.render(scene, camera);
+        }
+        if (useBookingStore.getState().appState === 'LEADER') {
+          setCameraPose(
+            startPose.camera.position,
+            startPose.camera.target,
+            startPose.camera.fov,
+          );
+        }
+        updateS4Progress(0.95);
+      });
+
+      if (signal.cancelled) return;
       notifySceneRenderedFrame(gl.info.render.frame);
       if (useBookingStore.getState().appState !== 'LEADER') {
         invalidate();
       }
-      setSceneReady(true);
+      updateS4Progress(1);
     });
 
     return () => {
-      cancelled = true;
+      signal.cancelled = true;
       window.cancelAnimationFrame(rafId);
     };
-  }, [advance, camera, gl, invalidate, scene, setSceneReady]);
+  }, [advance, camera, gl, invalidate, pinnedQuality, scene]);
 
   return null;
 }
@@ -147,7 +340,6 @@ function SceneFrameTracker({ debugMode }: { debugMode: boolean }) {
     };
   }, [gl, invalidate]);
 
-  // Synchronous render on dpr/resize changes so buffer clearing under frameloop="demand" never shows blank
   useLayoutEffect(() => {
     if (!firstResizeSkippedRef.current) {
       firstResizeSkippedRef.current = true;
@@ -174,7 +366,6 @@ function SceneFrameTracker({ debugMode }: { debugMode: boolean }) {
     if (!debugMode) return;
     sampleFlashCanvas(gl.domElement);
 
-    // Check finite camera & light invariants in debug mode
     const persp = camera as THREE.PerspectiveCamera;
     const camFinite =
       Number.isFinite(persp.position.x) &&
@@ -202,6 +393,7 @@ function QualityAndPerfMonitor({
   const gl = useThree((s) => s.gl);
   const invalidate = useThree((s) => s.invalidate);
   const appState = useBookingStore((s) => s.appState);
+  const reelMounted = useBookingStore((s) => s.reelMounted);
   const quality = useBookingStore((s) => s.quality);
   const viewMode = useBookingStore((s) => s.viewMode);
   const isTransitioning = useBookingStore((s) => s.isTransitioning);
@@ -233,7 +425,11 @@ function QualityAndPerfMonitor({
     }
     const evaluator = evaluatorRef.current;
 
-    if (!pinnedQuality && !isTransitioning) {
+    // A5: Never switch quality tier while leader, reel transition, or camera flights run
+    const lockTierSwitch =
+      Boolean(pinnedQuality) || isTransitioning || reelMounted;
+
+    if (!lockTierSwitch) {
       const result = evaluator.step(delta);
       if (result.tier !== quality) {
         setQuality(result.tier);
@@ -319,7 +515,6 @@ function IntroSceneController({ debugMode }: { debugMode: boolean }) {
   const appState = useBookingStore((s) => s.appState);
   const renderCountRef = useRef<number>(0);
 
-  // Keep projected outer door screen rect fresh across resizes (used in production for match-cut)
   useEffect(() => {
     if (appState !== 'LEADER' && appState !== 'DOORS') return;
     const { scene } = getThree();
@@ -329,14 +524,12 @@ function IntroSceneController({ debugMode }: { debugMode: boolean }) {
     }
   }, [appState, getThree, size.height, size.width]);
 
-  // Increment renderCount each time a WebGL frame is drawn while in DOORS
   useFrame(() => {
     if (useBookingStore.getState().appState === 'DOORS') {
       renderCountRef.current += 1;
     }
   });
 
-  // Drive DOORS camera via transient progress & ensure immediate first frames render
   useLayoutEffect(() => {
     if (appState !== 'DOORS') return;
     renderCountRef.current = 0;
@@ -369,7 +562,6 @@ function IntroSceneController({ debugMode }: { debugMode: boolean }) {
     };
   }, [appState, getThree]);
 
-  // Expose ?debug=1 intro diagnostics & setProgress(p) hook
   useEffect(() => {
     if (!debugMode) return;
 
@@ -563,7 +755,32 @@ export function Scene({ hasVideoFile, debugMode }: SceneProps) {
   );
 
   const debugFlags = useDebugFlags();
-  const effectiveDpr = debugFlags.forceDpr1 ? 1 : QUALITY_CONFIG[quality].dpr;
+  const [viewport, setViewport] = useState(() => ({
+    w: typeof window !== 'undefined' ? window.innerWidth || 1280 : 1280,
+    h: typeof window !== 'undefined' ? window.innerHeight || 720 : 720,
+    deviceClass: detectDeviceClass(),
+  }));
+
+  useEffect(() => {
+    const onResize = () => {
+      setViewport({
+        w: window.innerWidth || 1280,
+        h: window.innerHeight || 720,
+        deviceClass: detectDeviceClass(),
+      });
+    };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  const effectiveDpr = computeCappedDpr(
+    quality,
+    viewport.w,
+    viewport.h,
+    viewport.deviceClass,
+    typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1,
+    debugFlags.forceDpr1,
+  );
   const bloomConfig = QUALITY_CONFIG[quality].bloom;
   const contextLossTimerRef = useRef<number | null>(null);
   const cleanupRef = useRef<(() => void) | null>(null);
@@ -651,42 +868,10 @@ export function Scene({ hasVideoFile, debugMode }: SceneProps) {
         <color attach="background" args={['#030304']} />
         <fogExp2 attach="fog" args={['#040405', 0.02]} />
 
-        {/* Baked low-intensity neutral dark auditorium environment map (generated once) */}
-        <Environment resolution={128} frames={1} environmentIntensity={0.15}>
-          <Lightformer
-            form="rect"
-            intensity={1.2}
-            color="#dcdad6"
-            scale={[10, 4.5, 1]}
-            position={[0, 3.2, -10]}
-          />
-          <Lightformer
-            form="rect"
-            intensity={0.35}
-            color="#6e6e70"
-            scale={[12, 1.8, 1]}
-            position={[-10, 3.4, 2]}
-            rotation={[0, Math.PI / 2, 0]}
-          />
-          <Lightformer
-            form="rect"
-            intensity={0.35}
-            color="#6e6e70"
-            scale={[12, 1.8, 1]}
-            position={[10, 3.4, 2]}
-            rotation={[0, -Math.PI / 2, 0]}
-          />
-          <Lightformer
-            form="rect"
-            intensity={0.35}
-            color="#858588"
-            scale={[12, 14, 1]}
-            position={[0, 10, 0]}
-            rotation={[Math.PI / 2, 0, 0]}
-          />
-        </Environment>
+        {/* Baked low-intensity neutral dark auditorium environment map (generated once via PMREMGenerator) */}
+        <ProceduralEnvironment />
 
-        <SceneWarmup />
+        <SceneWarmup pinnedQuality={debugFlags.pinnedQuality} />
         <SceneFrameTracker debugMode={debugMode} />
         <QualityAndPerfMonitor
           debugMode={debugMode}
@@ -699,18 +884,12 @@ export function Scene({ hasVideoFile, debugMode }: SceneProps) {
         <Hall hasVideoFile={hasVideoFile} />
         {vestibuleMounted && <Vestibule />}
 
-        {/* Keep EffectComposer permanently mounted; adjust Bloom intensity to 0 on low tier */}
+        {/* Dynamically loaded Bloom composer; keep mounted once present and set intensity to 0 on low tier */}
         {!debugFlags.bloomDisabled && (
-          <EffectComposer multisampling={0} frameBufferType={THREE.HalfFloatType}>
-            <Bloom
-              mipmapBlur
-              resolutionScale={0.5}
-              luminanceThreshold={0.95}
-              luminanceSmoothing={0.18}
-              intensity={bloomConfig.enabled ? bloomConfig.intensity : 0}
-              radius={Math.max(0.01, bloomConfig.radius)}
-            />
-          </EffectComposer>
+          <DynamicScenePostprocessing
+            intensity={bloomConfig.enabled ? bloomConfig.intensity : 0}
+            radius={bloomConfig.radius}
+          />
         )}
       </Canvas>
     </div>

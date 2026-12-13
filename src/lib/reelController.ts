@@ -2,6 +2,7 @@ import { INTRO } from '@/config/intro.config';
 import { useBookingStore } from '@/store/useBookingStore';
 import { waitForPaintedFrame } from './curtainController';
 import { logDebugEvent } from './debugInstrumentation';
+import { jobScheduler } from './jobScheduler';
 import { reelTimeline, type ReelTimelineState } from './reelTimeline';
 
 export type ReelCanvasBridge = {
@@ -182,6 +183,7 @@ export function startReelTransition(signal: AbortSignal): Promise<void> {
       signal.removeEventListener('abort', onAbort);
       activeCancelLoop = null;
       transitionActive = false;
+      jobScheduler.setPaused(false);
     };
 
     const finish = (disposeOverlay: boolean) => {
@@ -227,6 +229,7 @@ export function startReelTransition(signal: AbortSignal): Promise<void> {
     }
 
     logDebugEvent('reel-step', '1-dissolve-start');
+    jobScheduler.setPaused(true);
 
     const step = (now: number) => {
       if (settled || signal.aborted) return;
